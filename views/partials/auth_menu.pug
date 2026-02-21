@@ -1,0 +1,38 @@
+aside.auth-menu
+    if user && user.isAuthenticated
+        .auth-box.auth-menu-links
+            span Вы вошли как:
+                strong= user.name
+            a.auth-menu__link(href="/logout") Log out
+    else
+        .auth-box.auth-menu-links
+            a.auth-menu__link(href="#login-modal") Log in
+            span  /
+            a.auth-menu__link(href="#register-modal") Sign up
+
+        section#login-modal.modal
+            a.modal__close(href="#") ✖
+            .auth-box
+                h3 Log In
+                form
+                    label(for="login-username") Username:
+                    input#login-username(type="text", name="username", placeholder="Enter username")
+                    label(for="login-password") Password:
+                    input#login-password(type="password", name="password", placeholder="Enter password")
+                    button(type="submit") Log In
+
+        section#register-modal.modal
+            a.modal__close(href="#") ✖
+            .auth-box
+                h3 Sign Up
+                form
+                    label(for="register-username") Username:
+                    input#register-username(type="text", name="username", placeholder="Enter username")
+                    label(for="register-email") Email:
+                    input#register-email(type="email", name="email", placeholder="Enter email")
+                    label(for="register-password") Password:
+                    input#register-password(type="password", name="password", placeholder="Enter password")
+                    button(type="submit") Register
+
+    section.auth-menu__submit
+        a.btn.btn--shimmer(href="/card-constructor") submit

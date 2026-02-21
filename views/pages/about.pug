@@ -1,29 +1,18 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>About</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/styles/index.css">
-    <script src="/scripts/main.js" defer></script>
-    <script src="/scripts/nav_loader.js" defer></script>
-    <script src="/scripts/footer_loader.js" defer></script>
-</head>
-<body>
-<main>
-    <h1>About</h1>
-    <p>
+include ../partials/header
+include ../partials/auth_menu
+
+main
+    h1 About
+    p.
         The Gratitude Project is a digital collection of unsent messages of thanks and appreciation.
         Messages are submitted anonymously.
         This project is a frontend development endeavor, created as a university assignment and directly
         inspired by the concept and design of Rora Blue's
-        <a href="https://theunsentproject.com">The Unsent Project</a>.
+        a(href="https://theunsentproject.com") The Unsent Project
+        | .
         While the original explores the colors of love, my mission is to create a space for gratitude.
         I believe that some of the most profound "thank you"s often go unspoken.
         This archive serves as an emotional outlet to express gratitude to those who have made a difference-be
         it teachers, friends, family, mentors, strangers. The term is open to your interpretation.
-    </p>
-</main>
-<div id="site-footer"></div>
-</body>
-</html>
+
+include ../partials/footer

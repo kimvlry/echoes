@@ -1,0 +1,16 @@
+include ../partials/header
+include ../partials/auth_menu
+
+main
+    .card-container
+        article.post.card(class=post.colorClass)
+            h2.post__title= post.recipient
+            .post__body
+                p.post__text= post.text
+            .card-footer
+                .card-footer
+                    span <3
+                    span ^___^
+                    span <3
+
+include ../partials/footer
