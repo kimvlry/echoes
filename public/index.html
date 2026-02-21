@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="/styles/index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <title>The Gratitude Archive - A digital collection of unsent messages of thanks and appreciation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="scripts/main.js" defer></script>
+    <script src="/scripts/nav_loader.js" defer></script>
+    <script src="/scripts/footer_loader.js" defer></script>
+    <script src="/scripts/feed_loader.js" defer></script>
+    <script src="/scripts/search_filter.js" defer></script>
+</head>
+<body>
+<header class="header">
+    <div class="header-branding">
+        <figure class="header-branding__logo">
+            <img src="graphics/logo.JPG" alt="Site logo">
+        </figure>
+        <h1 class="header-branding__title">
+            A digital collection of unsent messages of thanks and appreciation
+        </h1>
+    </div>
+</header>
+
+<aside class="auth-menu">
+    <div class="auth-box auth-menu-links">
+        <a class="auth-menu__link" href="#login-modal">Log in</a> /
+        <a class="auth-menu__link" href="#register-modal">Sign up</a>
+    </div>
+
+    <section id="login-modal" class="modal">
+        <a href="#" class="modal__close">✖</a>
+        <div class="auth-box">
+            <h3>Log In</h3>
+            <form>
+                <label for="login-username">Username:</label>
+                <input type="text" id="login-username" name="username" placeholder="Enter username">
+                <label for="login-password">Password:</label>
+                <input type="password" id="login-password" name="password" placeholder="Enter password">
+                <button type="submit">Log In</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="register-modal" class="modal">
+        <a href="#" class="modal__close">✖</a>
+        <div class="auth-box">
+            <h3>Sign Up</h3>
+            <form>
+                <label for="register-username">Username:</label>
+                <input type="text" id="register-username" name="username" placeholder="Enter username">
+                <label for="register-email">Email:</label>
+                <input type="email" id="register-email" name="email" placeholder="Enter email">
+                <label for="register-password">Password:</label>
+                <input type="password" id="register-password" name="password" placeholder="Enter password">
+                <button type="submit">Register</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="auth-menu__submit">
+        <button type="submit" class="btn btn--shimmer">Submit</button>
+    </section>
+</aside>
+
+
+<main>
+    <section class="search-section">
+        <form class="search-form">
+            <label for="search">Search by name:</label>
+            <input type="text" id="search" name="search" placeholder="Enter title">
+
+            <label>Filter by color:</label>
+            <div class="color-select" id="color-select">
+                <button type="button" class="color-select__button"> All colors </button>
+                <div class="color-select__dropdown">
+                    <div class="color-option color-any" data-color="">Any</div>
+                    <div class="color-option bg-cian" data-color="bg-cian">Cian</div>
+                    <div class="color-option bg-green" data-color="bg-green">Green</div>
+                    <div class="color-option bg-blue" data-color="bg-blue">Blue</div>
+                    <div class="color-option bg-yellow" data-color="bg-yellow">Yellow</div>
+                    <div class="color-option bg-orange" data-color="bg-orange">Orange</div>
+                    <div class="color-option bg-purple" data-color="bg-purple">Purple</div>
+                    <div class="color-option bg-pink" data-color="bg-pink">Pink</div>
+                    <div class="color-option bg-gray" data-color="bg-gray">Gray</div>
+                </div>
+            </div>
+
+            <button type="button" id="filter-btn" class="btn btn--ghost">Filter</button>
+            <button type="button" id="reset-btn" class="btn btn--ghost">Reset</button>
+        </form>
+    </section>
+
+    <section class="posts-feed">
+    </section>
+</main>
+
+<pre class="ascii-art">⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⠋⠑⡆⡴⠋⠉⠉⡆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+    ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⣆⠀⠸⠁⠀⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+    ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⡄⠀⠀⠀⢀⠎⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+    ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⡣⠀⣀⡔⠋⠀⠀⠀⣠⠚⡇⠀⠀⠀⠀⠀⠀⠀⠀
+    ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡴⠛⢦⡀⠀⠀⠀⠉⠉⠁⢲⡒⠒⠂⠞⠁⠀⠆⠀⠀⠀⠀⠀⠀⠀⠀
+    ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡴⢳⡀⠀⠀⠀⠀⠀⠀⠀⡠⣂⡚⡆⢠⠒⠉⢹⠀⠀⠀⠀⠀⠀⠈⢲⠀⠀⠀⠀⠗⠒⢢⡤⠀⠀⠀⠀⠀
+    ⠀⠀⠀⠀⠀⠀⠀⢀⣤⣠⠚⠁⠀⠓⠒⠒⠒⠒⠒⠒⠒⠗⠷⠼⠯⢿⣟⣀⢞⠀⠀⠀⠀⠀⠀⠀⡜⠀⠀⠀⠀⢀⡢⠋⠀⠀⠀⠀⠀⠀
+    ⠀⠀⠀⠀⠀⠀⠀⡏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡀⠀⠀⠀⠀⠀⣰⢃⠔⢳⠀⠀⠌⠀⠀⠀⠀⠀⠀⠀⠀
+    ⠀⠀⠀⠀⠀⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡀⠀⠀⠀⠀⠀⠀⠀⡇⠀⠀⠀⠀⠀⠉⠁⠀⢸⠀⠠⠁⠀⠀⠀⠀⠀⠀⠀⠀
+    ⠀⠀⠀⠀⠀⠀⠀⣇⠀⠀⠀⠀⣿⡇⠀⠀⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⢀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠓⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀
+    ⠀⠀⠀⠀⠀⠀⠀⠈⠧⡀⠀⠀⠛⠃⠀⠀⢠⠟⡆⠀⢸⠇⠀⠀⠀⠀⠀⢀⠞⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+    ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠦⣀⠀⠀⠀⠀⠈⠉⠁⠀⠀⠀⠀⠀⢀⡠⠞⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+    ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠒⠒⠒⠒⠒⠒⠒⠒⠒⠋⠉⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+</pre>
+<pre class="footer__code"><code>
+        if kind {
+            cool = true
+        }
+    </code></pre>
+
+<div id="site-footer"></div>
+</body>
+</html>

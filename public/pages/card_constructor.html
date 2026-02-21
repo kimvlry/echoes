@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Card</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/styles/index.css">
+    <script src="/scripts/nav_loader.js" defer></script>
+    <script src="/scripts/footer_loader.js" defer></script>
+    <script src="/scripts/card_constructor.js" defer></script>
+</head>
+<body>
+<main>
+    <h1>Create your card</h1>
+    <form id="card-form">
+        <section id="card-editor">
+            <div class="card-container">
+                <article class="post card bg-white" id="editable-card">
+                    <h2 class="post__title" contenteditable="true"></h2>
+                    <p class="post__body" contenteditable="true"></p>
+                    <div class="card-footer">
+                        <span><3</span>
+                        <span>^___^</span>
+                        <span><3</span>
+                    </div>
+                </article>
+                <div class="color-palette">
+                    <button type="button" class="bg-white"></button>
+                    <button type="button" class="bg-black"></button>
+                    <button type="button" class="bg-cian"></button>
+                    <button type="button" class="bg-green"></button>
+                    <button type="button" class="bg-blue"></button>
+                    <button type="button" class="bg-yellow"></button>
+                    <button type="button" class="bg-orange"></button>
+                    <button type="button" class="bg-purple"></button>
+                    <button type="button" class="bg-pink"></button>
+                    <button type="button" class="bg-gray"></button>
+                </div>
+
+            </div>
+
+            <div class="submit-wrapper">
+                <button id="submit-card" disabled>Submit my message</button>
+                <label class="terms-check">
+                    <input type="checkbox" id="agree-terms">
+                    I agree with the <a href="/pages/terms.html">Terms</a>
+                </label>
+            </div>
+        </section>
+    </form>
+
+    <div id="generated-cards"></div>
+</main>
+
+<div id="site-footer"></div>
+</body>
+</html>
