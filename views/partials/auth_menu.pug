@@ -1,12 +1,12 @@
 aside.auth-menu
     if user && user.isAuthenticated
         .auth-box.auth-menu-links
-            span Вы вошли как:
+            span Logged in as:
                 strong= user.name
-            a.auth-menu__link(href="/logout") Log out
+            a.auth-menu__link(href=`${currentPath}?auth=false`) Log out
     else
         .auth-box.auth-menu-links
-            a.auth-menu__link(href="#login-modal") Log in
+            a.auth-menu__link(href=`${currentPath}?auth=true`) Log in (demo)
             span  /
             a.auth-menu__link(href="#register-modal") Sign up
 
@@ -35,4 +35,4 @@ aside.auth-menu
                     button(type="submit") Register
 
     section.auth-menu__submit
-        a.btn.btn--shimmer(href="/card-constructor") submit
+        a.btn.btn--shimmer(href="/card-constructor") Submit

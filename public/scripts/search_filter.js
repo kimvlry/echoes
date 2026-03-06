@@ -3,10 +3,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const filterBtn = document.getElementById('filter-btn');
     const resetBtn = document.getElementById('reset-btn');
     const feed = document.querySelector('.posts-feed');
-
     const colorSelect = document.getElementById('color-select');
+
+    if (!searchInput || !filterBtn || !resetBtn || !feed || !colorSelect) {
+        return;
+    }
+
     const colorButton = colorSelect.querySelector('.color-select__button');
     const colorOptions = colorSelect.querySelectorAll('.color-option');
+
+    if (!colorButton || !colorOptions.length) {
+        return;
+    }
+
     let selectedColor = "";
 
     colorButton.addEventListener('click', () => {

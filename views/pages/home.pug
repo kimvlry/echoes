@@ -1,13 +1,6 @@
-include ../partials/header
-include ../partials/auth_menu
+extends ../layout
 
-header.header
-    .header-branding
-        figure.header-branding__logo
-            img(src="/graphics/logo.JPG", alt="Site logo")
-        h1.header-branding__title A digital collection of unsent messages of thanks and appreciation
-
-main
+block content
     section.search-section
         form.search-form
             label(for="search") Search by name:
@@ -31,27 +24,5 @@ main
             button#reset-btn.btn.btn--ghost(type="button") Reset
 
     section.posts-feed
-
-pre.ascii-art.
-    ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-            ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⠋⠑⡆⡴⠋⠉⠉⡆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⣆⠀⠸⠁⠀⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⡄⠀⠀⠀⢀⠎⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⡣⠀⣀⡔⠋⠀⠀⠀⣠⠚⡇⠀⠀⠀⠀⠀⠀⠀⠀
-        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡴⠛⢦⡀⠀⠀⠀⠉⠉⠁⢲⡒⠒⠂⠞⠁⠀⠆⠀⠀⠀⠀⠀⠀⠀⠀
-        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡴⢳⡀⠀⠀⠀⠀⠀⠀⠀⡠⣂⡚⡆⢠⠒⠉⢹⠀⠀⠀⠀⠀⠀⠈⢲⠀⠀⠀⠀⠗⠒⢢⡤⠀⠀⠀⠀⠀
-        ⠀⠀⠀⠀⠀⠀⠀⢀⣤⣠⠚⠁⠀⠓⠒⠒⠒⠒⠒⠒⠒⠗⠷⠼⠯⢿⣟⣀⢞⠀⠀⠀⠀⠀⠀⠀⡜⠀⠀⠀⠀⢀⡢⠋⠀⠀⠀⠀⠀⠀
-        ⠀⠀⠀⠀⠀⠀⠀⡏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡀⠀⠀⠀⠀⠀⣰⢃⠔⢳⠀⠀⠌⠀⠀⠀⠀⠀⠀⠀⠀
-        ⠀⠀⠀⠀⠀⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡀⠀⠀⠀⠀⠀⠀⠀⡇⠀⠀⠀⠀⠀⠉⠁⠀⢸⠀⠠⠁⠀⠀⠀⠀⠀⠀⠀⠀
-        ⠀⠀⠀⠀⠀⠀⠀⣇⠀⠀⠀⠀⣿⡇⠀⠀⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⢀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠓⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀
-        ⠀⠀⠀⠀⠀⠀⠀⠈⠧⡀⠀⠀⠛⠃⠀⠀⢠⠟⡆⠀⢸⠇⠀⠀⠀⠀⠀⢀⠞⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠦⣀⠀⠀⠀⠀⠈⠉⠁⠀⠀⠀⠀⠀⢀⡠⠞⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠒⠒⠒⠒⠒⠒⠒⠒⠒⠋⠉⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-
-pre.footer__code
-    code.
-        if kind {
-            cool = true
-        }
-
-include ../partials/footer
+        each post in posts
+            include ../partials/post-card

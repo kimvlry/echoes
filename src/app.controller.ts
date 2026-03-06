@@ -1,86 +1,129 @@
-import { Controller, Get, Render, Param } from '@nestjs/common';
+import { Controller, Get, Param, Query, Render } from "@nestjs/common";
 
 @Controller()
 export class AppController {
+  private resolveUser(auth?: string) {
+    const normalizedAuth = (auth ?? "").toLowerCase();
+    const isAuthenticated = normalizedAuth === "1" || normalizedAuth === "true";
+
+    if (!isAuthenticated) {
+      return { isAuthenticated: false };
+    }
+
+    return {
+      isAuthenticated: true,
+      name: "Kim Valerie",
+    };
+  }
+
+  private getPageModel(
+    page: string,
+    title: string,
+    path: string,
+    auth?: string,
+    extraScripts: string[] = [],
+  ) {
+    return {
+      title,
+      currentPage: page,
+      currentPath: path,
+      user: this.resolveUser(auth),
+      extraScripts,
+    };
+  }
+
+  private getDemoPosts() {
+    return [
+      {
+        recipient: "***",
+        colorClass: "bg-blue",
+        text: "спасибо миру за земфиру",
+      },
+      {
+        recipient: "you",
+        colorClass: "bg-pink",
+        text: "for being around",
+      },
+      {
+        recipient: "K.",
+        colorClass: "bg-green",
+        text: "Thank you for believing in me every day.",
+      },
+    ];
+  }
 
   @Get()
-  @Render('pages/home')
-  getHomePage() {
+  @Render("pages/home")
+  getHomePage(@Query("auth") auth?: string) {
     return {
-      title: 'The Gratitude Archive - A digital collection of unsent messages of thanks and appreciation',
-      currentPage: 'home',
-      // user больше не передается - авторизация будет настоящей позже
+      ...this.getPageModel(
+        "home",
+        "The Gratitude Archive - A digital collection of unsent messages of thanks and appreciation",
+        "/",
+        auth,
+        ["/scripts/feed_loader.js", "/scripts/search_filter.js"],
+      ),
+      posts: this.getDemoPosts(),
     };
   }
 
-  @Get('about')
-  @Render('pages/about')
-  getAboutPage() {
-    return {
-      title: 'About - The Gratitude Archive',
-      currentPage: 'about',
-    };
+  @Get("about")
+  @Render("pages/about")
+  getAboutPage(@Query("auth") auth?: string) {
+    return this.getPageModel(
+      "about",
+      "About - The Gratitude Archive",
+      "/about",
+      auth,
+    );
   }
 
-  @Get('donate')
-  @Render('pages/donate')
-  getDonatePage() {
-    return {
-      title: 'Donate - The Gratitude Archive',
-      currentPage: 'donate',
-    };
+  @Get("donate")
+  @Render("pages/donate")
+  getDonatePage(@Query("auth") auth?: string) {
+    return this.getPageModel(
+      "donate",
+      "Donate - The Gratitude Archive",
+      "/donate",
+      auth,
+    );
   }
 
-  @Get('terms')
-  @Render('pages/terms')
-  getTermsPage() {
-    return {
-      title: 'Terms - The Gratitude Archive',
-      currentPage: 'terms',
-    };
+  @Get("terms")
+  @Render("pages/terms")
+  getTermsPage(@Query("auth") auth?: string) {
+    return this.getPageModel(
+      "terms",
+      "Terms - The Gratitude Archive",
+      "/terms",
+      auth,
+    );
   }
 
-  @Get('card-constructor')
-  @Render('pages/card-constructor')
-  getCardConstructorPage() {
-    return {
-      title: 'Create Card - The Gratitude Archive',
-      currentPage: 'card-constructor',
-      extraScripts: ['/scripts/card_constructor.js'],
-    };
+  @Get("card-constructor")
+  @Render("pages/card-constructor")
+  getCardConstructorPage(@Query("auth") auth?: string) {
+    return this.getPageModel(
+      "card-constructor",
+      "Create Card - The Gratitude Archive",
+      "/card-constructor",
+      auth,
+      ["/scripts/card_constructor.js"],
+    );
   }
 
-  @Get('post/:id')
-  @Render('pages/post')
-  getPostPage(@Param('id') id: string) {
-    const colorClassMap = {
-      'blue': 'bg-blue',
-      'cian': 'bg-cian',
-      'green': 'bg-green',
-      'yellow': 'bg-yellow',
-      'orange': 'bg-orange',
-      'purple': 'bg-purple',
-      'pink': 'bg-pink',
-      'gray': 'bg-gray',
-      'white': 'bg-white'
-    };
-
-    // Здесь будет загрузка из базы данных
-    const postData = {
-      recipient: 'John',
-      color: 'blue',
-      text: 'Thank you for everything!'
-    };
-
+  @Get("post/:id")
+  @Render("pages/post")
+  getPostPage(@Param("id") id: string, @Query("auth") auth?: string) {
+    const post = this.getDemoPosts()[0];
     return {
-      title: `Post #${id} - The Gratitude Archive`,
-      currentPage: 'post',
-      post: {
-        recipient: postData.recipient,
-        color: postData.color,
-        colorClass: colorClassMap[postData.color] || 'bg-white',
-        text: postData.text
-      }
+      ...this.getPageModel(
+        "post",
+        `Post #${id} - The Gratitude Archive`,
+        `/post/${id}`,
+        auth,
+      ),
+      post,
     };
   }
 }

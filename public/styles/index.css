@@ -30,7 +30,13 @@ body {
     background-color: var(--bg);
     color: var(--text);
     letter-spacing: 0.5px;
-    padding: 56px;
+    padding: 56px 24px 24px;
+}
+
+main {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -158,27 +164,36 @@ li {
 }
 
 .auth-menu {
-    position: absolute;
-    left: 20px;
-    top: 56px;
+    position: fixed;
+    top: 48px;
+    right: 16px;
+    left: auto;
     font-size: 12px;
-    margin-right: 10px;
-    margin-top: 200px;
-    padding: 6px 0;
-    border-top: 1px solid #eee;
-    border-bottom: 1px solid #eee;
-    text-align: left;
+    margin: 0;
+    padding: 0;
+    border: none;
+    text-align: right;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-end;
 }
 
 .auth-menu-links {
-    display: inline-block;
+    display: inline-flex;
     border: 2px solid var(--border-strong);
     padding: 10px 15px;
-    margin-bottom: 12px;
+    margin-bottom: 0;
     background: var(--form-bg);
     box-shadow: var(--shadow-weak);
     border-radius: 0;
     text-align: center;
+    width: auto;
+}
+
+.auth-menu__submit {
+    display: block;
 }
 
 .auth-menu-links a {
@@ -192,20 +207,23 @@ li {
 .modal {
     display: none;
     position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 100;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 72px 20px 20px;
+    align-items: flex-start;
+    justify-content: center;
 }
 
 .modal:target,
 .modal.is-open {
-    display: block;
+    display: flex;
 }
 
 .auth-box {
-    position: fixed;
-    max-width: 320px;
+    position: relative;
+    width: min(92vw, 420px);
+    max-width: 420px;
     padding: 20px;
     border: 2px solid var(--border-strong);
     background: var(--form-bg);
@@ -244,6 +262,7 @@ li {
     width: 100%;
     padding: 10px;
     border: 2px solid var(--border-strong);
+    background: var(--accent-1);
     color: #fff;
     cursor: pointer;
     font-weight: 600;
@@ -281,8 +300,7 @@ li {
 }
 
 .btn--shimmer {
-    position: fixed;
-    right: 20px;
+    position: static;
     border: 1px solid var(--border-strong);
     color: #fff;
     background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3), var(--accent-4), var(--accent-1));
@@ -660,11 +678,24 @@ input::placeholder {
         letter-spacing: 0.5px;
     }
 
-    .auth-box  {
-        position: unset;
+    .auth-menu {
+        position: static;
+        margin: 8px 0 14px;
+        align-items: stretch;
+    }
+
+    .auth-menu-links {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .auth-box {
+        width: 100%;
+        max-width: 100%;
     }
 
     .btn--shimmer {
-        position: unset;
+        width: 100%;
+        text-align: center;
     }
 }

@@ -42,13 +42,14 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
 
         const data = {
-            title: title.textContent.trim() || 'No title',
-            body: body.textContent.trim() || 'No content',
-            color: [...card.classList].find(c => c.startsWith('bg-')) || 'bg-white'
+            recipient: title.textContent.trim() || 'Anonymous',
+            text: body.textContent.trim() || 'No content',
+            colorClass: [...card.classList].find(c => c.startsWith('bg-')) || 'bg-white',
+            createdAt: Date.now()
         };
 
         const savedCards = JSON.parse(localStorage.getItem('userCards')) || [];
-        savedCards.push(data);
+        savedCards.unshift(data);
         localStorage.setItem('userCards', JSON.stringify(savedCards));
 
         let msg = document.createElement('div');

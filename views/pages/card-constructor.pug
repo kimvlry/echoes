@@ -1,14 +1,13 @@
-include ../partials/header
-include ../partials/auth_menu
+extends ../layout
 
-main
+block content
     h1 Create your card
     form#card-form
         section#card-editor
             .card-container
                 article.post.card.bg-white#editable-card
-                    h2.post__title(contenteditable="true")
-                    p.post__body(contenteditable="true")
+                    h2.post__title(contenteditable="true", data-max-chars="40")
+                    p.post__body(contenteditable="true", data-max-chars="400")
                     .card-footer
                         span <3
                         span ^___^
@@ -33,7 +32,3 @@ main
                     a(href="/terms") Terms
 
     #generated-cards
-
-include ../partials/footer
-
-script(src="/scripts/card_constructor.js", defer)

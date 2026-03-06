@@ -8,7 +8,7 @@
     "url": "https://github.com/kimvlry"
   },
   "engines": {
-    "node": ">=24.3.0"
+    "node": "22.x"
   },
   "private": true,
   "license": "UNLICENSED",

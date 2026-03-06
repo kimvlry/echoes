@@ -29,6 +29,9 @@
     });
 })();
 
-document.querySelector('.btn--shimmer').addEventListener('click', () => {
-    window.location.href = 'pages/card_constructor.html';
-});
+const submitButton = document.querySelector('.btn--shimmer');
+if (submitButton) {
+    submitButton.addEventListener('click', () => {
+        window.location.href = '/card-constructor';
+    });
+}
