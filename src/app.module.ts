@@ -3,6 +3,10 @@ import { ConfigModule } from "@nestjs/config";
 import { AppController } from "./app.controller";
 import configuration from "./config/configuration";
 import { PrismaModule } from "./prisma/prisma.module";
+import { ModerationModule } from './moderation/moderation.module';
+import { AuthModule } from './auth/auth.module';
+import { UsersModule } from './users/users.module';
+import { PostsModule } from './posts/posts.module';
 
 @Module({
   imports: [
@@ -11,6 +15,10 @@ import { PrismaModule } from "./prisma/prisma.module";
       isGlobal: true,
     }),
     PrismaModule,
+    ModerationModule,
+    AuthModule,
+    UsersModule,
+    PostsModule,
   ],
   controllers: [AppController],
 })

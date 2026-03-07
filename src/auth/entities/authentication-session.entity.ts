@@ -1,4 +1,4 @@
-export class RefreshTokenEntity {
+export class AuthenticationSession {
   token!: string;
   userId!: string;
   expiresAt!: Date;

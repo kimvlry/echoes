@@ -41,20 +41,20 @@ model User {
   passwordHash String    @map("password") @db.VarChar(255)
   role         UserRole  @default(USER)
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  totalPosts   Int       @default(0) @map("total_posts")
   banned       Boolean   @default(false)
   bannedAt     DateTime? @map("banned_at") @db.Timestamp(6)
   bannedById   String?   @map("banned_by") @db.Uuid
   bannedUntil  DateTime? @map("banned_until") @db.Timestamp(6)
   banReason    String?   @map("ban_reason") @db.Text
 
-  posts           Post[]
-  refreshTokens   RefreshToken[]
-  bansIssued      BanEvent[]     @relation("BanIssuedBy")
-  bansReceived    BanEvent[]     @relation("BanTarget")
-  roleChangesMade RoleChange[]   @relation("RoleChangedBy")
-  roleChangesGot  RoleChange[]   @relation("RoleChangedUser")
-  bannedBy        User?          @relation("UserBannedBy", fields: [bannedById], references: [id], onDelete: SetNull)
-  bannedUsers     User[]         @relation("UserBannedBy")
+  posts                  Post[]
+  authenticationSessions AuthenticationSession[]
+  moderationsMade        Moderation[]            @relation("ModerationBy")
+  moderationsGot         Moderation[]            @relation("ModerationFor")
+  streak                 Streak?
+  bannedBy               User?                   @relation("UserBannedBy", fields: [bannedById], references: [id], onDelete: SetNull)
+  bannedUsers            User[]                  @relation("UserBannedBy")
 
   @@index([role], map: "idx_users_role")
   @@index([banned], map: "idx_users_banned")
@@ -78,7 +78,7 @@ model Post {
   @@map("posts")
 }
 
-model RefreshToken {
+model AuthenticationSession {
   token     String   @id @db.VarChar(255)
   userId    String   @map("user_id") @db.Uuid
   expiresAt DateTime @map("expires_at") @db.Timestamp(6)
@@ -91,38 +91,36 @@ model RefreshToken {
   @@map("refresh_tokens")
 }
 
-model BanEvent {
+model Moderation {
   id          String    @id @default(uuid()) @db.Uuid
   userId      String    @map("user_id") @db.Uuid
-  adminId     String    @map("admin_id") @db.Uuid
+  moderatorId String    @map("moderator_id") @db.Uuid
   action      BanAction
   banType     BanType?  @map("ban_type")
   reason      String?   @db.Text
   bannedUntil DateTime? @map("banned_until") @db.Timestamp(6)
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
 
-  targetUser User @relation("BanTarget", fields: [userId], references: [id], onDelete: Cascade)
-  adminUser  User @relation("BanIssuedBy", fields: [adminId], references: [id], onDelete: Restrict)
+  targetUser User @relation("ModerationFor", fields: [userId], references: [id], onDelete: Cascade)
+  moderator  User @relation("ModerationBy", fields: [moderatorId], references: [id], onDelete: Restrict)
 
-  @@index([userId], map: "idx_ban_events_user_id")
-  @@index([adminId], map: "idx_ban_events_admin_id")
-  @@index([createdAt], map: "idx_ban_events_created_at")
-  @@map("ban_events")
+  @@index([userId], map: "idx_moderations_user_id")
+  @@index([moderatorId], map: "idx_moderations_moderator_id")
+  @@index([createdAt], map: "idx_moderations_created_at")
+  @@map("moderations")
 }
 
-model RoleChange {
-  id          String   @id @default(uuid()) @db.Uuid
-  userId      String   @map("user_id") @db.Uuid
-  changedById String   @map("changed_by") @db.Uuid
-  oldRole     UserRole @map("old_role")
-  newRole     UserRole @map("new_role")
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+model Streak {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  currentDays  Int       @default(0) @map("current_days")
+  bestDays     Int       @default(0) @map("best_days")
+  lastActiveAt DateTime? @map("last_active_at") @db.Timestamp(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
 
-  targetUser User @relation("RoleChangedUser", fields: [userId], references: [id], onDelete: Cascade)
-  changedBy  User @relation("RoleChangedBy", fields: [changedById], references: [id], onDelete: Restrict)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId], map: "idx_role_changes_user_id")
-  @@index([changedById], map: "idx_role_changes_changed_by")
-  @@index([createdAt], map: "idx_role_changes_created_at")
-  @@map("role_changes")
+  @@unique([userId], map: "idx_streaks_user_id_unique")
+  @@map("streaks")
 }
