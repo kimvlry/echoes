@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER  @map("user")
+  ADMIN @map("admin")
+}
+
+enum PostColor {
+  WHITE  @map("white")
+  BLACK  @map("black")
+  CYAN   @map("cyan")
+  BLUE   @map("blue")
+  GREEN  @map("green")
+  YELLOW @map("yellow")
+  ORANGE @map("orange")
+  PURPLE @map("purple")
+  PINK   @map("pink")
+  GRAY   @map("gray")
+}
+
+enum BanType {
+  TEMPORARY @map("temporary")
+  PERMANENT @map("permanent")
+}
+
+enum BanAction {
+  BANNED   @map("banned")
+  UNBANNED @map("unbanned")
+}
+
+model User {
+  id           String    @id @db.Uuid
+  email        String    @unique(map: "idx_users_email") @db.VarChar(255)
+  passwordHash String    @map("password") @db.VarChar(255)
+  role         UserRole  @default(USER)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  banned       Boolean   @default(false)
+  bannedAt     DateTime? @map("banned_at") @db.Timestamp(6)
+  bannedById   String?   @map("banned_by") @db.Uuid
+  bannedUntil  DateTime? @map("banned_until") @db.Timestamp(6)
+  banReason    String?   @map("ban_reason") @db.Text
+
+  posts           Post[]
+  refreshTokens   RefreshToken[]
+  bansIssued      BanEvent[]     @relation("BanIssuedBy")
+  bansReceived    BanEvent[]     @relation("BanTarget")
+  roleChangesMade RoleChange[]   @relation("RoleChangedBy")
+  roleChangesGot  RoleChange[]   @relation("RoleChangedUser")
+  bannedBy        User?          @relation("UserBannedBy", fields: [bannedById], references: [id], onDelete: SetNull)
+  bannedUsers     User[]         @relation("UserBannedBy")
+
+  @@index([role], map: "idx_users_role")
+  @@index([banned], map: "idx_users_banned")
+  @@map("users")
+}
+
+model Post {
+  id            String    @id @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  color         PostColor
+  content       String    @db.Text
+  recipientName String    @map("recipient_name") @db.VarChar(255)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+
+  author User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_posts_user_id")
+  @@index([color], map: "idx_posts_color")
+  @@index([createdAt], map: "idx_posts_created_at")
+  @@index([recipientName], map: "idx_posts_recipient_name")
+  @@map("posts")
+}
+
+model RefreshToken {
+  token     String   @id @db.VarChar(255)
+  userId    String   @map("user_id") @db.Uuid
+  expiresAt DateTime @map("expires_at") @db.Timestamp(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_refresh_tokens_user_id")
+  @@index([expiresAt], map: "idx_refresh_tokens_expires_at")
+  @@map("refresh_tokens")
+}
+
+model BanEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  adminId     String    @map("admin_id") @db.Uuid
+  action      BanAction
+  banType     BanType?  @map("ban_type")
+  reason      String?   @db.Text
+  bannedUntil DateTime? @map("banned_until") @db.Timestamp(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+
+  targetUser User @relation("BanTarget", fields: [userId], references: [id], onDelete: Cascade)
+  adminUser  User @relation("BanIssuedBy", fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([userId], map: "idx_ban_events_user_id")
+  @@index([adminId], map: "idx_ban_events_admin_id")
+  @@index([createdAt], map: "idx_ban_events_created_at")
+  @@map("ban_events")
+}
+
+model RoleChange {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  changedById String   @map("changed_by") @db.Uuid
+  oldRole     UserRole @map("old_role")
+  newRole     UserRole @map("new_role")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  targetUser User @relation("RoleChangedUser", fields: [userId], references: [id], onDelete: Cascade)
+  changedBy  User @relation("RoleChangedBy", fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([userId], map: "idx_role_changes_user_id")
+  @@index([changedById], map: "idx_role_changes_changed_by")
+  @@index([createdAt], map: "idx_role_changes_created_at")
+  @@map("role_changes")
+}

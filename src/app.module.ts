@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { AppController } from "./app.controller";
 import configuration from "./config/configuration";
+import { PrismaModule } from "./prisma/prisma.module";
 
 @Module({
   imports: [
@@ -9,6 +10,7 @@ import configuration from "./config/configuration";
       load: [configuration],
       isGlobal: true,
     }),
+    PrismaModule,
   ],
   controllers: [AppController],
 })
