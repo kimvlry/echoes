@@ -1,0 +1,112 @@
+@baseUrl = http://localhost:3001
+
+### Register (creates user + sets session cookie)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "lab4_user1@example.com",
+  "password": "password123"
+}
+
+### Login (sets session cookie)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "lab4_user1@example.com",
+  "password": "password123"
+}
+
+### Who am I? (requires session cookie)
+GET {{baseUrl}}/api/auth/me
+
+### Logout (clears cookie)
+POST {{baseUrl}}/api/auth/logout
+
+
+# POSTS (API)
+
+### List posts (paginated) - check `Link` header for prev/next
+GET {{baseUrl}}/api/posts?page=1&pageSize=5
+
+### Get one post by id (replace :id)
+GET {{baseUrl}}/api/posts/:id
+
+### Create post (requires login)
+POST {{baseUrl}}/api/posts
+Content-Type: application/json
+
+{
+  "recipientName": ")))",
+  "content": "группа спасибо с песней спасибо.",
+  "colorClass": "bg-pink"
+}
+
+### Update post (requires owner/admin) - replace :id
+PATCH {{baseUrl}}/api/posts/:id
+Content-Type: application/json
+
+{
+  "content": "группа спасибо с песней спасибо. спасибо",
+  "colorClass": "bg-blue"
+}
+
+### Delete post (requires owner/admin) - replace :id
+DELETE {{baseUrl}}/api/posts/6532776d-9f61-44be-b83f-1702aeea2032
+
+### List my posts (paginated, requires login)
+GET {{baseUrl}}/api/posts/me/mine?page=1&pageSize=5
+
+
+# USERS (API)
+
+### Get current user (requires login)
+GET {{baseUrl}}/api/users/me
+
+### Update my username (requires login)
+PATCH {{baseUrl}}/api/users/me
+Content-Type: application/json
+
+{
+  "username": "calm_fox_123"
+}
+
+### Get my streak (requires login)
+GET {{baseUrl}}/api/users/me/streak
+
+### Delete my account (requires login) - posts are deleted by cascade, cookie cleared
+DELETE {{baseUrl}}/api/users/me
+
+
+# ADMIN / MODERATION (API)
+#
+# Requires an admin session cookie.
+
+### (ADMIN) List users (paginated) - check `Link` header
+GET {{baseUrl}}/api/users?page=1&pageSize=10
+
+### (ADMIN) Get user by id - replace :id
+GET {{baseUrl}}/api/users/:id
+
+### (ADMIN) Create moderation action (ban/unban)
+POST {{baseUrl}}/api/moderations
+Content-Type: application/json
+
+{
+  "userId": "0c6d40c6-395f-4294-b602-f9c93342e7bd",
+  "action": "BANNED",
+  "banType": "TEMPORARY",
+  "reason": "оскорбление администрации, читы, кемперство",
+  "bannedUntil": "2030-01-01T00:00:00.000Z"
+}
+
+### (ADMIN) Get moderation event by id - replace :id
+GET {{baseUrl}}/api/moderations/:id
+
+### (ADMIN) List moderation events for a user - replace :userId
+GET {{baseUrl}}/api/moderations/users/:userId
+
+### (ADMIN) Get moderation event within user - replace :userId and :id
+GET {{baseUrl}}/api/moderations/users/:userId/:id
+

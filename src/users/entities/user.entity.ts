@@ -6,15 +6,11 @@ export enum UserRole {
 export class User {
   id!: string;
   email!: string;
+  username!: string | null;
   password!: string;
   role!: UserRole;
   createdAt!: Date;
   totalPosts!: number;
-  banned!: boolean;
-  bannedAt!: Date | null;
-  bannedBy!: string | null;
-  bannedUntil!: Date | null;
-  banReason!: string | null;
   streak!: {
     currentDays: number;
     bestDays: number;

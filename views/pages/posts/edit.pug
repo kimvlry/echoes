@@ -1,0 +1,33 @@
+extends ../../layout
+
+block content
+    h1 Edit your card
+    form#card-form(method="post", action=`/posts/${post.id}?_method=PATCH`)
+        input#recipientName(type="hidden", name="recipientName", value=post.recipient)
+        input#content(type="hidden", name="content", value=post.text)
+        input#colorClass(type="hidden", name="colorClass", value=post.colorClass)
+
+        section#card-editor
+            .card-container
+                article.post.card#editable-card(class=post.colorClass)
+                    h2.post__title(contenteditable="true", data-max-chars="40")= post.recipient
+                    p.post__body(contenteditable="true", data-max-chars="400")= post.text
+                    .card-footer
+                        span <3
+                        span ^___^
+                        span <3
+                .color-palette
+                    button.bg-white(type="button")
+                    button.bg-black(type="button")
+                    button.bg-cian(type="button")
+                    button.bg-green(type="button")
+                    button.bg-blue(type="button")
+                    button.bg-yellow(type="button")
+                    button.bg-orange(type="button")
+                    button.bg-purple(type="button")
+                    button.bg-pink(type="button")
+                    button.bg-gray(type="button")
+
+            .submit-wrapper
+                button#submit-card Submit changes
+

@@ -17,7 +17,7 @@
 })();
 
 (function() {
-    const navLinks = document.querySelectorAll('button, .btn');
+    const navLinks = document.querySelectorAll('button, .btn, .auth-menu__link');
 
     navLinks.forEach(link => {
         link.addEventListener('mouseenter', () => {
@@ -28,10 +28,3 @@
         });
     });
 })();
-
-const submitButton = document.querySelector('.btn--shimmer');
-if (submitButton) {
-    submitButton.addEventListener('click', () => {
-        window.location.href = '/card-constructor';
-    });
-}

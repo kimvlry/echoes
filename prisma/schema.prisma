@@ -10,6 +10,8 @@ datasource db {
 enum UserRole {
   USER  @map("user")
   ADMIN @map("admin")
+
+  @@map("user_role")
 }
 
 enum PostColor {
@@ -23,41 +25,39 @@ enum PostColor {
   PURPLE @map("purple")
   PINK   @map("pink")
   GRAY   @map("gray")
+
+  @@map("post_color")
 }
 
 enum BanType {
   TEMPORARY @map("temporary")
   PERMANENT @map("permanent")
+
+  @@map("ban_type")
 }
 
 enum BanAction {
   BANNED   @map("banned")
   UNBANNED @map("unbanned")
+
+  @@map("ban_action")
 }
 
 model User {
   id           String    @id @db.Uuid
   email        String    @unique(map: "idx_users_email") @db.VarChar(255)
+  username     String?   @unique(map: "idx_users_username") @db.VarChar(32)
   passwordHash String    @map("password") @db.VarChar(255)
   role         UserRole  @default(USER)
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
   totalPosts   Int       @default(0) @map("total_posts")
-  banned       Boolean   @default(false)
-  bannedAt     DateTime? @map("banned_at") @db.Timestamp(6)
-  bannedById   String?   @map("banned_by") @db.Uuid
-  bannedUntil  DateTime? @map("banned_until") @db.Timestamp(6)
-  banReason    String?   @map("ban_reason") @db.Text
 
   posts                  Post[]
-  authenticationSessions AuthenticationSession[]
-  moderationsMade        Moderation[]            @relation("ModerationBy")
   moderationsGot         Moderation[]            @relation("ModerationFor")
+  moderationsMade        Moderation[]            @relation("ModerationBy")
   streak                 Streak?
-  bannedBy               User?                   @relation("UserBannedBy", fields: [bannedById], references: [id], onDelete: SetNull)
-  bannedUsers            User[]                  @relation("UserBannedBy")
 
   @@index([role], map: "idx_users_role")
-  @@index([banned], map: "idx_users_banned")
   @@map("users")
 }
 
@@ -78,17 +78,17 @@ model Post {
   @@map("posts")
 }
 
-model AuthenticationSession {
-  token     String   @id @db.VarChar(255)
-  userId    String   @map("user_id") @db.Uuid
-  expiresAt DateTime @map("expires_at") @db.Timestamp(6)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+model Streak {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  currentDays  Int       @default(0) @map("current_days")
+  bestDays     Int       @default(0) @map("best_days")
+  lastActiveAt DateTime? @map("last_active_at") @db.Timestamp(6)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId], map: "idx_refresh_tokens_user_id")
-  @@index([expiresAt], map: "idx_refresh_tokens_expires_at")
-  @@map("refresh_tokens")
+  @@unique([userId], map: "idx_streaks_user_id_unique")
+  @@map("streaks")
 }
 
 model Moderation {
@@ -108,19 +108,4 @@ model Moderation {
   @@index([moderatorId], map: "idx_moderations_moderator_id")
   @@index([createdAt], map: "idx_moderations_created_at")
   @@map("moderations")
-}
-
-model Streak {
-  id           String    @id @default(uuid()) @db.Uuid
-  userId       String    @map("user_id") @db.Uuid
-  currentDays  Int       @default(0) @map("current_days")
-  bestDays     Int       @default(0) @map("best_days")
-  lastActiveAt DateTime? @map("last_active_at") @db.Timestamp(6)
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
-  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId], map: "idx_streaks_user_id_unique")
-  @@map("streaks")
 }

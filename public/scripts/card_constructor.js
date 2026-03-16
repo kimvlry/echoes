@@ -1,10 +1,16 @@
 document.addEventListener('DOMContentLoaded', () => {
     const card = document.getElementById('editable-card');
+    if (!card) {
+        return;
+    }
     const title = card.querySelector('.post__title');
     const body = card.querySelector('.post__body');
     const paletteButtons = document.querySelectorAll('.color-palette button');
     const agree = document.getElementById('agree-terms');
     const submitBtn = document.getElementById('submit-card');
+    const recipientNameInput = document.getElementById('recipientName');
+    const contentInput = document.getElementById('content');
+    const colorClassInput = document.getElementById('colorClass');
 
     const limitInput = (element) => {
         const maxChars = parseInt(element.dataset.maxChars, 10);
@@ -29,40 +35,32 @@ document.addEventListener('DOMContentLoaded', () => {
             card.classList.remove(...[...card.classList].filter(c => c.startsWith('bg-')));
             const colorClass = [...btn.classList].find(c => c.startsWith('bg-'));
             card.classList.add(colorClass);
+            if (colorClassInput) {
+                colorClassInput.value = colorClass || 'bg-white';
+            }
         });
     });
 
-    agree.addEventListener('change', () => {
-        submitBtn.disabled = !agree.checked;
-        submitBtn.classList.toggle('enabled', agree.checked);
-    });
+    if (agree && submitBtn) {
+        agree.addEventListener('change', () => {
+            submitBtn.disabled = !agree.checked;
+            submitBtn.classList.toggle('enabled', agree.checked);
+        });
+    }
 
     const form = document.getElementById('card-form');
-    form.addEventListener('submit', (e) => {
-        e.preventDefault();
-
-        const data = {
-            recipient: title.textContent.trim() || 'Anonymous',
-            text: body.textContent.trim() || 'No content',
-            colorClass: [...card.classList].find(c => c.startsWith('bg-')) || 'bg-white',
-            createdAt: Date.now()
-        };
-
-        const savedCards = JSON.parse(localStorage.getItem('userCards')) || [];
-        savedCards.unshift(data);
-        localStorage.setItem('userCards', JSON.stringify(savedCards));
-
-        let msg = document.createElement('div');
-        msg.className = 'submit-message';
-        msg.textContent = 'Submitted successfully!';
-        card.parentElement.insertBefore(msg, card.nextSibling);
-
-        setTimeout(() => {
-            msg.remove();
-        }, 3000);
-
-        agree.checked = false;
-        submitBtn.disabled = true;
-        submitBtn.classList.remove('enabled');
-    });
+    if (form) {
+        form.addEventListener('submit', () => {
+            if (recipientNameInput) {
+                recipientNameInput.value = (title && title.textContent ? title.textContent : '').trim() || 'Anonymous';
+            }
+            if (contentInput) {
+                contentInput.value = (body && body.textContent ? body.textContent : '').trim() || 'No content';
+            }
+            if (colorClassInput) {
+                const current = [...card.classList].find(c => c.startsWith('bg-')) || 'bg-white';
+                colorClassInput.value = current;
+            }
+        });
+    }
 });

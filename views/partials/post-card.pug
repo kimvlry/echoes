@@ -1,8 +1,22 @@
-article.post.card(class=post.colorClass)
-    h2.post__title= post.recipient
-    .post__body
-        p.post__text= post.text
-    .card-footer
-        span <3
-        span ^___^
-        span <3
+-
+    const href = post && post.id ? `/posts/${post.id}` : null;
+
+if href
+    a.post-link(href=href)
+        article.post.card(class=post.colorClass)
+            h2.post__title= post.recipient
+            .post__body
+                p.post__text= post.text
+            .card-footer
+                span <3
+                span= post.date || ''
+                span <3
+else
+    article.post.card(class=post.colorClass)
+        h2.post__title= post.recipient
+        .post__body
+            p.post__text= post.text
+        .card-footer
+            span <3
+            span= post.date || ''
+            span <3

@@ -1,5 +1,6 @@
 import { Test, TestingModule } from "@nestjs/testing";
 import { AppController } from "./app.controller";
+import type { Request, Response } from "express";
 
 describe("AppController", () => {
   let appController: AppController;
@@ -13,16 +14,17 @@ describe("AppController", () => {
   });
 
   describe("MVC pages", () => {
-    it("should return authenticated session model when auth=true", () => {
-      const model = appController.getHomePage("true");
+    it("should redirect / to /posts", () => {
+      const redirect = jest.fn<void, [number, string]>();
+      const res = { redirect } as unknown as Response;
 
-      expect(model.user.isAuthenticated).toBe(true);
-      expect(model.currentPage).toBe("home");
-      expect(model.posts.length).toBeGreaterThan(0);
+      appController.getHomePage(res);
+      expect(redirect).toHaveBeenCalledWith(303, "/posts");
     });
 
     it("should return unauthenticated session model by default", () => {
-      const model = appController.getAboutPage();
+      const req = {} as unknown as Request;
+      const model = appController.getAboutPage(req);
 
       expect(model.user.isAuthenticated).toBe(false);
       expect(model.currentPage).toBe("about");

@@ -1,129 +1,65 @@
-import { Controller, Get, Param, Query, Render } from "@nestjs/common";
+import { Controller, Get, Render, Req, Res } from "@nestjs/common";
+import type { Request, Response } from "express";
 
 @Controller()
 export class AppController {
-  private resolveUser(auth?: string) {
-    const normalizedAuth = (auth ?? "").toLowerCase();
-    const isAuthenticated = normalizedAuth === "1" || normalizedAuth === "true";
-
-    if (!isAuthenticated) {
+  private viewUser(req: Request) {
+    if (!req.user) {
       return { isAuthenticated: false };
     }
-
-    return {
-      isAuthenticated: true,
-      name: "Kim Valerie",
-    };
+    return { isAuthenticated: true, name: req.user.username || req.user.email };
   }
 
   private getPageModel(
     page: string,
     title: string,
     path: string,
-    auth?: string,
-    extraScripts: string[] = [],
+    req: Request,
   ) {
     return {
       title,
       currentPage: page,
       currentPath: path,
-      user: this.resolveUser(auth),
-      extraScripts,
+      user: this.viewUser(req),
+      streak: req.streak ?? null,
     };
-  }
-
-  private getDemoPosts() {
-    return [
-      {
-        recipient: "***",
-        colorClass: "bg-blue",
-        text: "спасибо миру за земфиру",
-      },
-      {
-        recipient: "you",
-        colorClass: "bg-pink",
-        text: "for being around",
-      },
-      {
-        recipient: "K.",
-        colorClass: "bg-green",
-        text: "Thank you for believing in me every day.",
-      },
-    ];
   }
 
   @Get()
-  @Render("pages/home")
-  getHomePage(@Query("auth") auth?: string) {
-    return {
-      ...this.getPageModel(
-        "home",
-        "The Gratitude Archive - A digital collection of unsent messages of thanks and appreciation",
-        "/",
-        auth,
-        ["/scripts/feed_loader.js", "/scripts/search_filter.js"],
-      ),
-      posts: this.getDemoPosts(),
-    };
+  getHomePage(@Res() res: Response) {
+    res.redirect(303, "/posts");
   }
 
   @Get("about")
   @Render("pages/about")
-  getAboutPage(@Query("auth") auth?: string) {
+  getAboutPage(@Req() req: Request) {
     return this.getPageModel(
       "about",
       "About - The Gratitude Archive",
       "/about",
-      auth,
+      req,
     );
   }
 
   @Get("donate")
   @Render("pages/donate")
-  getDonatePage(@Query("auth") auth?: string) {
+  getDonatePage(@Req() req: Request) {
     return this.getPageModel(
       "donate",
       "Donate - The Gratitude Archive",
       "/donate",
-      auth,
+      req,
     );
   }
 
   @Get("terms")
   @Render("pages/terms")
-  getTermsPage(@Query("auth") auth?: string) {
+  getTermsPage(@Req() req: Request) {
     return this.getPageModel(
       "terms",
       "Terms - The Gratitude Archive",
       "/terms",
-      auth,
+      req,
     );
-  }
-
-  @Get("card-constructor")
-  @Render("pages/card-constructor")
-  getCardConstructorPage(@Query("auth") auth?: string) {
-    return this.getPageModel(
-      "card-constructor",
-      "Create Card - The Gratitude Archive",
-      "/card-constructor",
-      auth,
-      ["/scripts/card_constructor.js"],
-    );
-  }
-
-  @Get("post/:id")
-  @Render("pages/post")
-  getPostPage(@Param("id") id: string, @Query("auth") auth?: string) {
-    const post = this.getDemoPosts()[0];
-    return {
-      ...this.getPageModel(
-        "post",
-        `Post #${id} - The Gratitude Archive`,
-        `/post/${id}`,
-        auth,
-      ),
-      post,
-    };
   }
 }

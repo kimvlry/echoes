@@ -1,0 +1,26 @@
+extends ../../layout
+
+block content
+    h1 Account
+
+    section.auth-box
+        h3 Profile
+        p
+            strong Email:
+            |  #{me.email}
+        p
+            strong Username:
+            |  #{me.username || '—'}
+        p
+            .account-actions
+                button.auth-menu__link#edit-username-btn(type="button") Edit username
+
+        form#edit-username-form(method="post", action="/users/me?_method=PATCH", hidden)
+            label(for="username") New username:
+            input#username(type="text", name="username", value=me.username, minlength="3", maxlength="32", required)
+            button(type="submit") Save username
+
+    section.auth-box.account-danger
+        h3 Danger zone
+        form#delete-account(method="post", action="/users/me?_method=DELETE")
+            button(type="submit") Delete account (and all posts)

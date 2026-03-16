@@ -182,26 +182,80 @@ li {
 
 .auth-menu-links {
     display: inline-flex;
-    border: 2px solid var(--border-strong);
-    padding: 10px 15px;
+    flex-direction: column;
+    padding: 8px 10px;
     margin-bottom: 0;
-    background: var(--form-bg);
-    box-shadow: var(--shadow-weak);
     border-radius: 0;
-    text-align: center;
-    width: auto;
+    text-align: left;
+    width: min(180px, 92vw);
+    gap: 6px;
+    align-items: flex-start;
+    box-sizing: border-box;
+}
+
+.auth-menu__row {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.auth-menu-links strong {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.modal .auth-box {
+    width: min(92vw, 320px);
+    max-width: 320px;
+}
+
+.account-danger {
+    margin-top: 22px;
 }
 
 .auth-menu__submit {
     display: block;
 }
 
-.auth-menu-links a {
+.auth-menu__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     text-decoration: none;
     font-weight: 600;
     color: var(--text);
-    margin: 0 4px;
-    font-size: 13px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    border: 1px solid var(--border-strong);
+    padding: 4px 8px;
+    background: transparent;
+    height: 26px;
+    line-height: 1;
+    box-sizing: border-box;
+    white-space: nowrap;
+}
+
+.auth-menu__link:where(button) {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.auth-menu__link:hover {
+    background: var(--accent-2);
+    color: var(--text);
+}
+
+.account-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
 }
 
 .modal {
@@ -220,14 +274,20 @@ li {
     display: flex;
 }
 
+.auth-menu-links,
+.auth-box,
+.search-section,
+.toster__toast {
+    border: 2px solid var(--border-strong);
+    background: var(--form-bg);
+    box-shadow: var(--shadow-weak);
+}
+
 .auth-box {
     position: relative;
     width: min(92vw, 420px);
     max-width: 420px;
     padding: 20px;
-    border: 2px solid var(--border-strong);
-    background: var(--form-bg);
-    box-shadow: var(--shadow-weak);
     border-radius: 0;
     text-align: left;
     font-size: 14px;
@@ -238,6 +298,10 @@ li {
     font-size: 16px;
     font-weight: 600;
     text-align: center;
+}
+
+.auth-box__hint-link {
+    margin-left: 14px;
 }
 
 .auth-box label {
@@ -252,13 +316,13 @@ li {
     padding: 8px;
     border: 1px solid var(--border);
     margin-bottom: 12px;
-    font-family: "Arial Narrow", sans-serif;
+    font-family: inherit;
     font-size: 13px;
     border-radius: 0;
     background: var(--form-bg);
 }
 
-.auth-box button {
+.auth-box form button {
     width: 100%;
     padding: 10px;
     border: 2px solid var(--border-strong);
@@ -271,7 +335,7 @@ li {
     transition: background 0.2s ease;
 }
 
-.auth-box button:hover {
+.auth-box form button:hover {
     background: var(--accent-2);
     color: var(--text);
 }
@@ -308,7 +372,7 @@ li {
     animation: shimmer 3s infinite linear;
     cursor: pointer;
     padding: 6px 10px;
-    font-family: "Arial Narrow", sans-serif;
+    font-family: inherit;
     text-transform: uppercase;
     letter-spacing: 1px;
 }
@@ -402,6 +466,33 @@ input::placeholder {
     justify-content: center;
 }
 
+.post-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+}
+
+.post-actions form {
+    margin: 0;
+}
+
+.post-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 6px 12px;
+    line-height: 1;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
 .card {
     width: 320px;
     min-height: 380px;
@@ -477,7 +568,28 @@ input::placeholder {
     color: #000;
 }
 
+.post.card :where(h1, h2, h3, h4, h5, h6, p) {
+    color: inherit;
+}
+
 .bg-black {background-color: #000000;color: #fff;}
+
+.bg-black.card {
+    border-color: #fff;
+}
+
+.bg-black .post__title {
+    border-bottom-color: #fff;
+}
+
+.bg-black .card-footer {
+    border-top-color: #fff;
+}
+
+.bg-black .post__title[contenteditable]:empty:before,
+.bg-black .post__body[contenteditable]:empty:before {
+    color: rgba(255, 255, 255, 0.72);
+}
 .bg-cian {background-color: #3fffcc;color: #000000;}
 .bg-green {background-color: var(--accent-3);color: #000;}
 .bg-blue {background-color: var(--accent-4);color: #000000;}
@@ -540,9 +652,6 @@ input::placeholder {
     max-width: 1024px;
     margin: 20px auto;
     padding: 10px;
-    background: var(--form-bg);
-    border: 2px solid var(--border-strong);
-    box-shadow: var(--shadow-weak);
 }
 
 .search-form {
@@ -560,8 +669,9 @@ input::placeholder {
 
 .search-form input,
 .search-form select,
-.search-form button {
-    font-family: "Arial Narrow", sans-serif;
+.search-form button,
+.search-form a.btn {
+    font-family: inherit;
     font-size: 13px;
     padding: 6px 8px;
     border: 1px solid var(--border);
@@ -569,12 +679,20 @@ input::placeholder {
     background: var(--form-bg);
 }
 
-.search-form button {
+.search-form button,
+.search-form a.btn {
     cursor: pointer;
     border: 2px solid var(--border-strong);
     text-transform: uppercase;
     letter-spacing: 1px;
     font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    line-height: 1;
+    box-sizing: border-box;
 }
 
 .color-select {
@@ -651,6 +769,42 @@ input::placeholder {
     font-size: 14px;
     text-align: center;
     animation: fadeout 3s forwards;
+}
+
+#toster {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 2000;
+}
+
+.toster__toast {
+    min-width: 240px;
+    max-width: min(92vw, 380px);
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.25;
+}
+
+.toster__toast--success {
+    border-color: var(--accent-3);
+}
+
+.toster__toast--info {
+    border-color: var(--accent-4);
+}
+
+.toster__toast--error {
+    border-color: var(--accent-1);
+}
+
+.toster__toast.is-hide {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 @keyframes fadeout {

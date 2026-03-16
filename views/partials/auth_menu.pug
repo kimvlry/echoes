@@ -1,38 +1,54 @@
 aside.auth-menu
     if user && user.isAuthenticated
-        .auth-box.auth-menu-links
-            span Logged in as:
+        .auth-menu-links
+            .auth-menu__row
+                span Logged in as:
                 strong= user.name
-            a.auth-menu__link(href=`${currentPath}?auth=false`) Log out
+            .auth-menu__row
+                a.auth-menu__link(href="/users/me") Account
+                form(method="post", action="/auth/logout")
+                    button.auth-menu__link(type="submit") Log out
+
+        if streak
+            .auth-menu-links
+                span days grateful:
+                    strong= ` ${streak.currentDays}`
+                if streak.currentDays >= 7
+                    span  🙂
     else
-        .auth-box.auth-menu-links
-            a.auth-menu__link(href=`${currentPath}?auth=true`) Log in (demo)
-            span  /
-            a.auth-menu__link(href="#register-modal") Sign up
+        .auth-menu-links
+            .auth-menu__row
+                a.auth-menu__link(href="#login-modal", data-auth-open="login", data-next=(currentPath || '/posts')) Log in
+                span /
+                a.auth-menu__link(href="#register-modal", data-auth-open="register", data-next=(currentPath || '/posts')) Sign up
 
         section#login-modal.modal
             a.modal__close(href="#") ✖
             .auth-box
                 h3 Log In
-                form
-                    label(for="login-username") Username:
-                    input#login-username(type="text", name="username", placeholder="Enter username")
+                form(method="post", action=`/auth/login?next=${encodeURIComponent(currentPath || '/posts')}`)
+                    label(for="login-email") Email:
+                    input#login-email(type="email", name="email", autocomplete="email", required)
                     label(for="login-password") Password:
-                    input#login-password(type="password", name="password", placeholder="Enter password")
+                    input#login-password(type="password", name="password", autocomplete="current-password", required)
                     button(type="submit") Log In
+                p
+                    | No account?
+                    a.auth-menu__link.auth-box__hint-link(href="#register-modal", data-auth-open="register", data-next=(currentPath || '/posts')) Sign up
 
         section#register-modal.modal
             a.modal__close(href="#") ✖
             .auth-box
                 h3 Sign Up
-                form
-                    label(for="register-username") Username:
-                    input#register-username(type="text", name="username", placeholder="Enter username")
+                form(method="post", action=`/auth/register?next=${encodeURIComponent(currentPath || '/posts')}`)
                     label(for="register-email") Email:
-                    input#register-email(type="email", name="email", placeholder="Enter email")
+                    input#register-email(type="email", name="email", autocomplete="email", required)
                     label(for="register-password") Password:
-                    input#register-password(type="password", name="password", placeholder="Enter password")
-                    button(type="submit") Register
+                    input#register-password(type="password", name="password", autocomplete="new-password", required)
+                    button(type="submit") Create account
 
     section.auth-menu__submit
-        a.btn.btn--shimmer(href="/card-constructor") Submit
+        if user && user.isAuthenticated
+            a.btn.btn--shimmer(href="/posts/add") Submit
+        else
+            a.btn.btn--shimmer(href="#login-modal", data-auth-open="login", data-next="/posts/add") Submit

@@ -1,0 +1,18 @@
+extends ../../layout
+
+block content
+    section.modal.is-open
+        .auth-box
+            h3 Sign Up
+            form(method="post", action=`/auth/register?next=${encodeURIComponent(next || '/posts')}`)
+                label(for="email") Email:
+                input#email(type="email", name="email", autocomplete="email", required)
+
+                label(for="password") Password:
+                input#password(type="password", name="password", autocomplete="new-password", required)
+
+                button(type="submit") Create account
+
+            p
+                | Already have an account?
+                a.auth-menu__link.auth-box__hint-link(href=`/auth/login?next=${encodeURIComponent(next || '/posts')}`) Log in
