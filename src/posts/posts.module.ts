@@ -5,10 +5,11 @@ import { PostsService } from "./posts.service";
 import { PostsController } from "./posts.controller";
 import { PostsPagesController } from "./posts.pages.controller";
 import { PostsApiController } from "./posts.api.controller";
+import { PostsResolver } from "./graphql/posts.resolver";
 
 @Module({
   imports: [AuthModule, ModerationModule],
   controllers: [PostsController, PostsPagesController, PostsApiController],
-  providers: [PostsService],
+  providers: [PostsService, PostsResolver],
 })
 export class PostsModule {}

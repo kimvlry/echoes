@@ -67,6 +67,8 @@ export class AuthService {
 
     let currentDays = existing.currentDays;
     if (lastStamp === todayStamp) {
+      // Already touched today (do not increment/reset).
+      return existing;
     } else if (lastStamp === todayStamp - 1) {
       currentDays += 1;
     } else {

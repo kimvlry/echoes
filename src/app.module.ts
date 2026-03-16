@@ -8,6 +8,7 @@ import { AuthModule } from "./auth/auth.module";
 import { UsersModule } from "./users/users.module";
 import { PostsModule } from "./posts/posts.module";
 import { SessionMiddleware } from "./auth/session.middleware";
+import { AppGraphqlModule } from "./graphql/graphql.module";
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { SessionMiddleware } from "./auth/session.middleware";
       isGlobal: true,
     }),
     PrismaModule,
+    AppGraphqlModule,
     ModerationModule,
     AuthModule,
     UsersModule,

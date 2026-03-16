@@ -1,0 +1,213 @@
+# Lab 5 GraphQL queries/mutations
+
+mutation Register {
+  register(input: { email: "gql_user1@example.com", password: "password123" }) {
+    id
+    email
+    username
+    role
+  }
+}
+
+mutation Login {
+  login(input: { email: "gql_user1@example.com", password: "password123" }) {
+    id
+    email
+    username
+    role
+  }
+}
+
+mutation Logout {
+  logout
+}
+
+query Me {
+  me {
+    id
+    email
+    username
+    role
+  }
+}
+
+query Posts {
+  posts(page: 1, pageSize: 5) {
+    page
+    pageSize
+    totalItems
+    totalPages
+    items {
+      id
+      recipientName
+      content
+      colorClass
+      createdAt
+    }
+  }
+}
+
+query Post {
+  post(id: "73055429-6e47-490f-83d5-349c79b38a8e") {
+    id
+    recipientName
+    content
+    colorClass
+    createdAt
+  }
+}
+
+query MyPosts {
+  myPosts(page: 1, pageSize: 5) {
+    page
+    pageSize
+    totalItems
+    totalPages
+    items {
+      id
+      recipientName
+      content
+      colorClass
+      createdAt
+    }
+  }
+}
+
+mutation SubmitPost {
+  submitPost(
+    input: {
+      recipientName: "dlksn"
+      content: "Thanks for always supporting me."
+      colorClass: "bg-pink"
+    }
+  ) {
+    id
+    recipientName
+    content
+    colorClass
+    createdAt
+  }
+}
+
+mutation EditPost {
+  editPost(
+    postId: "cd53b225-b1d5-4737-84a7-e49e536134d5"
+    input: { content: "bleh", recipientName: "dlksn", colorClass: "bg-blue" }
+  ) {
+    id
+    recipientName
+    content
+    colorClass
+    createdAt
+  }
+}
+
+mutation ChangePostColor {
+  changePostColor(
+    postId: "cd53b225-b1d5-4737-84a7-e49e536134d5"
+    colorClass: "bg-green"
+  ) {
+    id
+    colorClass
+  }
+}
+
+mutation DeletePost {
+  deletePost(postId: "11111111-1111-1111-1111-111111111111")
+}
+
+query MyProfile {
+  me {
+    id
+    email
+    username
+    role
+  }
+}
+
+query MyStreak {
+  myStreak {
+    currentDays
+    bestDays
+    lastActiveAt
+  }
+}
+
+mutation UpdateMyUsername {
+  updateMyUsername(input: { username: "calm_fox_123" }) {
+    id
+    email
+    username
+    role
+    createdAt
+    totalPosts
+  }
+}
+
+mutation DeleteMyAccount {
+  deleteMyAccount
+}
+
+query ModerationEventsForUser {
+  moderationEventsForUser(userId: "22222222-2222-2222-2222-222222222222") {
+    id
+    userId
+    moderatorId
+    action
+    banType
+    reason
+    bannedUntil
+    createdAt
+
+    user {
+      id
+      email
+      username
+      role
+    }
+
+    moderator {
+      id
+      email
+      username
+      role
+    }
+  }
+}
+
+mutation BanUser {
+  banUser(
+    input: {
+      userId: "22222222-2222-2222-2222-222222222222"
+      banType: "TEMPORARY"
+      reason: "Spam"
+      bannedUntil: "2030-01-01T00:00:00.000Z"
+    }
+  ) {
+    id
+    userId
+    moderatorId
+    action
+    banType
+    reason
+    bannedUntil
+    createdAt
+  }
+}
+
+mutation UnbanUser {
+  unbanUser(
+    userId: "22222222-2222-2222-2222-222222222222"
+    reason: "Appeal approved"
+  ) {
+    id
+    userId
+    moderatorId
+    action
+    banType
+    reason
+    bannedUntil
+    createdAt
+  }
+}
+

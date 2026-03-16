@@ -1,0 +1,270 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+"""Authenticated user (from session)"""
+type AuthUser {
+  """Email"""
+  email: String!
+
+  """User id (UUID)"""
+  id: ID!
+
+  """Role (USER/ADMIN)"""
+  role: String!
+
+  """Username"""
+  username: String
+}
+
+"""Admin ban input"""
+input BanUserInput {
+  """Ban type ("TEMPORARY" or "PERMANENT")"""
+  banType: String!
+
+  """Required for TEMPORARY bans"""
+  bannedUntil: DateTime
+
+  """Reason"""
+  reason: String
+
+  """Target user id"""
+  userId: ID!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+"""Input to edit an existing post"""
+input EditPostInput {
+  """Card color class (e.g. "bg-green")"""
+  colorClass: String
+
+  """Post content"""
+  content: String
+
+  """Recipient name"""
+  recipientName: String
+}
+
+"""Login credentials"""
+input LoginInput {
+  """Email"""
+  email: String!
+
+  """Password"""
+  password: String!
+}
+
+"""Moderation audit event (ban/unban)"""
+type ModerationEvent {
+  """Action ("BANNED" or "UNBANNED")"""
+  action: String!
+
+  """Ban type"""
+  banType: String
+
+  """Ban until"""
+  bannedUntil: DateTime
+
+  """Event timestamp"""
+  createdAt: DateTime!
+
+  """Event id (UUID)"""
+  id: ID!
+
+  """Moderator user (admin only)"""
+  moderator: UserAdmin
+
+  """Moderator id (UUID)"""
+  moderatorId: ID!
+
+  """Reason"""
+  reason: String
+
+  """Target user (admin only)"""
+  user: UserAdmin
+
+  """Target user id (UUID)"""
+  userId: ID!
+}
+
+type Mutation {
+  """Ban a user (admin only)"""
+  banUser(input: BanUserInput!): ModerationEvent!
+
+  """Change only the color of a post (auth required)"""
+  changePostColor(colorClass: String!, postId: ID!): Post!
+
+  """Delete my account (cascade posts) and clear session cookie"""
+  deleteMyAccount: Boolean!
+
+  """Delete a post (auth required)"""
+  deletePost(postId: ID!): Boolean!
+
+  """Edit an existing post (auth required)"""
+  editPost(input: EditPostInput!, postId: ID!): Post!
+
+  """Login, set session cookie, return current user"""
+  login(input: LoginInput!): AuthUser!
+
+  """Logout and clear session cookie"""
+  logout: Boolean!
+
+  """Register user, set session cookie, return current user"""
+  register(input: RegisterInput!): AuthUser!
+
+  """Submit a new post (auth required)"""
+  submitPost(input: SubmitPostInput!): Post!
+
+  """Unban a user (admin only)"""
+  unbanUser(reason: String, userId: ID!): ModerationEvent!
+
+  """Update my username (auth required)"""
+  updateMyUsername(input: UpdateUsernameInput!): UserMe!
+}
+
+"""Anonymous gratitude post"""
+type Post {
+  """Card color class (e.g. "bg-pink")"""
+  colorClass: String
+
+  """Post content"""
+  content: String!
+
+  """Publication date/time"""
+  createdAt: DateTime!
+
+  """Post id (UUID)"""
+  id: ID!
+
+  """Recipient name (shown publicly)"""
+  recipientName: String!
+}
+
+"""Paginated posts response"""
+type PostPage {
+  """Page items"""
+  items: [Post!]!
+
+  """Current page (1-based)"""
+  page: Int!
+
+  """Items per page"""
+  pageSize: Int!
+
+  """Total items"""
+  totalItems: Int!
+
+  """Total pages"""
+  totalPages: Int!
+}
+
+type Query {
+  """Current user profile (or null)"""
+  me: UserMe
+
+  """List moderation events for a user (admin only)"""
+  moderationEventsForUser(userId: ID!): [ModerationEvent!]!
+
+  """List my posts (paginated)"""
+  myPosts(
+    """Page (1-based)"""
+    page: Int! = 1
+
+    """Items per page"""
+    pageSize: Int! = 20
+  ): PostPage!
+
+  """Current user's streak (auth required)"""
+  myStreak: Streak!
+
+  """Get post by id"""
+  post(id: ID!): Post!
+
+  """List public posts (paginated)"""
+  posts(
+    """Page (1-based)"""
+    page: Int! = 1
+
+    """Items per page"""
+    pageSize: Int! = 20
+  ): PostPage!
+}
+
+"""Registration credentials"""
+input RegisterInput {
+  """Email"""
+  email: String!
+
+  """Password"""
+  password: String!
+}
+
+"""User activity streak"""
+type Streak {
+  """Best streak"""
+  bestDays: Int!
+
+  """Current consecutive active days"""
+  currentDays: Int!
+
+  """Last activity timestamp"""
+  lastActiveAt: DateTime
+}
+
+"""Input to submit a new gratitude post"""
+input SubmitPostInput {
+  """Card color class (e.g. "bg-blue")"""
+  colorClass: String
+
+  """Post content"""
+  content: String!
+
+  """Recipient name"""
+  recipientName: String!
+}
+
+"""Update username input"""
+input UpdateUsernameInput {
+  """New username"""
+  username: String!
+}
+
+"""User info for admin-only moderation views"""
+type UserAdmin {
+  """Email"""
+  email: String!
+
+  """User id (UUID)"""
+  id: ID!
+
+  """Role (USER/ADMIN)"""
+  role: String!
+
+  """Username"""
+  username: String
+}
+
+"""Current user profile (private fields allowed)"""
+type UserMe {
+  """Registration date/time"""
+  createdAt: DateTime!
+
+  """Email"""
+  email: String!
+
+  """User id (UUID)"""
+  id: ID!
+
+  """Role (USER/ADMIN)"""
+  role: String!
+
+  """Total posts count"""
+  totalPosts: Float!
+
+  """Username"""
+  username: String
+}
