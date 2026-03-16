@@ -9,6 +9,8 @@ import { UsersModule } from "./users/users.module";
 import { PostsModule } from "./posts/posts.module";
 import { SessionMiddleware } from "./auth/session.middleware";
 import { AppGraphqlModule } from "./graphql/graphql.module";
+import { APP_INTERCEPTOR } from "@nestjs/core";
+import { ElapsedTimeInterceptor } from "./common/interceptors/elapsed-time.interceptor";
 
 @Module({
   imports: [
@@ -24,6 +26,7 @@ import { AppGraphqlModule } from "./graphql/graphql.module";
     PostsModule,
   ],
   controllers: [AppController],
+  providers: [{ provide: APP_INTERCEPTOR, useClass: ElapsedTimeInterceptor }],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

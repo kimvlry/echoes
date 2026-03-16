@@ -1,3 +1,8 @@
 footer.footer
     a.footer__link(href="https://theunsentproject.com/") original site: The Unsent Project ↗
     blockquote.footer__quote @kimvlry
+    p#perf-stats.footer__stats(data-server-elapsed=(typeof serverElapsedMs !== 'undefined' ? serverElapsedMs : ''))
+        if typeof serverElapsedMs !== 'undefined'
+            | Server: #{serverElapsedMs} ms · Client: ...
+        else
+            | Server: - · Client: ...

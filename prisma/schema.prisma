@@ -67,6 +67,7 @@ model Post {
   color         PostColor
   content       String    @db.Text
   recipientName String    @map("recipient_name") @db.VarChar(255)
+  imageKey      String?   @map("image_key") @db.VarChar(512)
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
 
   author User @relation(fields: [userId], references: [id], onDelete: Cascade)

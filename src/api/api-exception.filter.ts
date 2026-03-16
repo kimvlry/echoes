@@ -15,6 +15,12 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const req = ctx.getRequest<Request>();
     const res = ctx.getResponse<Response>();
 
+    // Some flows (e.g., conditional GET with 304 via ETag) may end the response early.
+    // In that case we must not attempt to write headers/body again.
+    if (res.headersSent || res.writableEnded) {
+      return;
+    }
+
     const { status, body } = this.toHttp(exception);
     res.status(status).json({
       ...body,

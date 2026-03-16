@@ -1,5 +1,6 @@
 import {
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
@@ -12,6 +13,9 @@ import { CreatePostDto } from "./dto/create-post.dto";
 import { UpdatePostDto } from "./dto/update-post.dto";
 import { Observable, Subject } from "rxjs";
 import type { MessageEvent } from "@nestjs/common";
+import { CACHE_MANAGER } from "@nestjs/cache-manager";
+import type { Cache } from "cache-manager";
+import { StorageService } from "../storage/storage.service";
 
 @Injectable()
 export class PostsService {
@@ -19,9 +23,24 @@ export class PostsService {
     private readonly prisma: PrismaService,
     private readonly authService: AuthService,
     private readonly moderationService: ModerationService,
+    @Inject(CACHE_MANAGER) private readonly cache: Cache,
+    private readonly storageService: StorageService,
   ) {}
 
   private readonly eventsSubject = new Subject<MessageEvent>();
+  private static readonly CACHE_TTL_SECONDS = 5;
+
+  private async cacheGetOrSet<T>(
+    key: string,
+    loader: () => Promise<T>,
+    ttlSeconds: number = PostsService.CACHE_TTL_SECONDS,
+  ): Promise<T> {
+    const cached = (await this.cache.get<T>(key)) as T | undefined;
+    if (cached !== undefined) return cached;
+    const value = await loader();
+    await this.cache.set(key, value, ttlSeconds);
+    return value;
+  }
 
   events(): Observable<MessageEvent> {
     return this.eventsSubject.asObservable();
@@ -134,6 +153,44 @@ export class PostsService {
     return post;
   }
 
+  async attachImageToPost(params: {
+    postId: string;
+    user: { id: string; role: UserRole };
+    file: Express.Multer.File;
+  }) {
+    if (await this.moderationService.isBanned(params.user.id)) {
+      throw new ForbiddenException("User is banned");
+    }
+
+    const post = await this.findOne(params.postId);
+    this.ensureCanEdit(post, params.user);
+
+    const { key } = await this.storageService.uploadPostImage({
+      postId: params.postId,
+      bytes: params.file.buffer,
+      contentType: params.file.mimetype,
+    });
+
+    return this.prisma.post.update({
+      where: { id: params.postId },
+      data: { imageKey: key },
+      select: { id: true, imageKey: true },
+    });
+  }
+
+  async detachImageFromPost(params: {
+    postId: string;
+    user: { id: string; role: UserRole };
+  }) {
+    const post = await this.findOne(params.postId);
+    this.ensureCanEdit(post, params.user);
+    return this.prisma.post.update({
+      where: { id: params.postId },
+      data: { imageKey: null },
+      select: { id: true, imageKey: true },
+    });
+  }
+
   async findAll(options?: { userId?: string }) {
     return this.prisma.post.findMany({
       where: options?.userId ? { userId: options.userId } : undefined,
@@ -142,6 +199,7 @@ export class PostsService {
         recipientName: true,
         content: true,
         color: true,
+        imageKey: true,
         createdAt: true,
       },
       orderBy: { createdAt: "desc" },
@@ -150,9 +208,12 @@ export class PostsService {
   }
 
   async countAll(options?: { userId?: string }) {
-    return this.prisma.post.count({
-      where: options?.userId ? { userId: options.userId } : undefined,
-    });
+    if (options?.userId) {
+      return this.prisma.post.count({ where: { userId: options.userId } });
+    }
+    return this.cacheGetOrSet("posts:countAll", () =>
+      this.prisma.post.count({}),
+    );
   }
 
   async listPaged(options: {
@@ -161,33 +222,57 @@ export class PostsService {
     userId?: string;
   }) {
     const where = options.userId ? { userId: options.userId } : undefined;
-    return this.prisma.post.findMany({
-      where,
-      select: {
-        id: true,
-        recipientName: true,
-        content: true,
-        color: true,
-        createdAt: true,
-      },
-      orderBy: { createdAt: "desc" },
-      skip: (options.page - 1) * options.pageSize,
-      take: options.pageSize,
-    });
+    if (where) {
+      return this.prisma.post.findMany({
+        where,
+        select: {
+          id: true,
+          recipientName: true,
+          content: true,
+          color: true,
+          imageKey: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: "desc" },
+        skip: (options.page - 1) * options.pageSize,
+        take: options.pageSize,
+      });
+    }
+
+    const key = `posts:listPaged:${options.page}:${options.pageSize}`;
+    return this.cacheGetOrSet(key, () =>
+      this.prisma.post.findMany({
+        select: {
+          id: true,
+          recipientName: true,
+          content: true,
+          color: true,
+          imageKey: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: "desc" },
+        skip: (options.page - 1) * options.pageSize,
+        take: options.pageSize,
+      }),
+    );
   }
 
   async findOne(id: string) {
-    const post = await this.prisma.post.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        userId: true,
-        recipientName: true,
-        content: true,
-        color: true,
-        createdAt: true,
-      },
-    });
+    const key = `posts:findOne:${id}`;
+    const post = await this.cacheGetOrSet(key, () =>
+      this.prisma.post.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          userId: true,
+          recipientName: true,
+          content: true,
+          color: true,
+          imageKey: true,
+          createdAt: true,
+        },
+      }),
+    );
     if (!post) {
       throw new NotFoundException("Post not found");
     }

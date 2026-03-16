@@ -3,14 +3,19 @@ import {
   Controller,
   Delete,
   Get,
+  FileTypeValidator,
+  MaxFileSizeValidator,
   Param,
   Patch,
   Post,
+  ParseFilePipe,
   Render,
   Req,
   Res,
   Sse,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { UserRole } from "@prisma/client";
@@ -20,10 +25,16 @@ import { UpdatePostDto } from "./dto/update-post.dto";
 import { PostsService } from "./posts.service";
 import type { Observable } from "rxjs";
 import type { MessageEvent } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { memoryStorage } from "multer";
+import { StorageService } from "../storage/storage.service";
 
 @Controller("posts")
 export class PostsController {
-  constructor(private readonly postsService: PostsService) {}
+  constructor(
+    private readonly postsService: PostsService,
+    private readonly storageService: StorageService,
+  ) {}
 
   private formatDate(date: Date) {
     return date.toISOString().slice(0, 10);
@@ -78,6 +89,8 @@ export class PostsController {
         text: p.content,
         colorClass: this.postsService.colorEnumToClass(p.color),
         date: this.formatDate(p.createdAt),
+        hasImage: !!p.imageKey,
+        isPreview: true,
       })),
     };
   }
@@ -100,6 +113,8 @@ export class PostsController {
         text: p.content,
         colorClass: this.postsService.colorEnumToClass(p.color),
         date: this.formatDate(p.createdAt),
+        hasImage: !!p.imageKey,
+        isPreview: true,
       })),
     };
   }
@@ -128,6 +143,11 @@ export class PostsController {
       !!req.user &&
       (req.user.role === UserRole.ADMIN || req.user.id === post.userId);
 
+    const imageUrl =
+      post.imageKey && this.storageService.isEnabled()
+        ? await this.storageService.getSignedImageUrl(post.imageKey)
+        : null;
+
     return {
       ...this.pageModel(req, `Post #${id}`, `/posts/${id}`, [
         "/scripts/toster.js",
@@ -140,6 +160,9 @@ export class PostsController {
         text: post.content,
         colorClass: this.postsService.colorEnumToClass(post.color),
         date: this.formatDate(post.createdAt),
+        hasImage: !!post.imageKey,
+        isPreview: false,
+        imageUrl,
       },
       canEdit,
     };
@@ -161,30 +184,94 @@ export class PostsController {
         recipient: post.recipientName,
         text: post.content,
         colorClass: this.postsService.colorEnumToClass(post.color),
+        hasImage: !!post.imageKey,
       },
     };
   }
 
   @Post()
   @UseGuards(RequireAuthGuard)
+  @UseInterceptors(
+    FileInterceptor("image", {
+      storage: memoryStorage(),
+      limits: { fileSize: 2 * 1024 * 1024 },
+    }),
+  )
   async create(
     @Body() createPostDto: CreatePostDto,
+    @UploadedFile(
+      new ParseFilePipe({
+        fileIsRequired: false,
+        validators: [
+          new MaxFileSizeValidator({ maxSize: 2 * 1024 * 1024 }),
+          new FileTypeValidator({ fileType: /^image\/(jpeg|png|webp|gif)$/ }),
+        ],
+      }),
+    )
+    file: Express.Multer.File | undefined,
     @Req() req: Request,
     @Res() res: Response,
   ) {
     const post = await this.postsService.create(req.user!, createPostDto);
+    if (file) {
+      await this.postsService.attachImageToPost({
+        postId: post.id,
+        user: req.user!,
+        file,
+      });
+    }
     res.redirect(303, `/posts/${post.id}?created=1`);
   }
 
   @Patch(":id")
   @UseGuards(RequireAuthGuard)
+  @UseInterceptors(
+    FileInterceptor("image", {
+      storage: memoryStorage(),
+      limits: { fileSize: 2 * 1024 * 1024 },
+    }),
+  )
   async update(
     @Param("id") id: string,
     @Body() updatePostDto: UpdatePostDto,
+    @UploadedFile(
+      new ParseFilePipe({
+        fileIsRequired: false,
+        validators: [
+          new MaxFileSizeValidator({ maxSize: 2 * 1024 * 1024 }),
+          new FileTypeValidator({ fileType: /^image\/(jpeg|png|webp|gif)$/ }),
+        ],
+      }),
+    )
+    file: Express.Multer.File | undefined,
     @Req() req: Request,
     @Res() res: Response,
   ) {
     const post = await this.postsService.update(id, req.user!, updatePostDto);
+    if (file) {
+      await this.postsService.attachImageToPost({
+        postId: post.id,
+        user: req.user!,
+        file,
+      });
+    } else {
+      const removeImage =
+        String(updatePostDto.removeImage || "")
+          .trim()
+          .toLowerCase() === "on" ||
+        String(updatePostDto.removeImage || "")
+          .trim()
+          .toLowerCase() === "true" ||
+        String(updatePostDto.removeImage || "")
+          .trim()
+          .toLowerCase() === "1";
+      if (removeImage) {
+        await this.postsService.detachImageFromPost({
+          postId: post.id,
+          user: req.user!,
+        });
+      }
+    }
     res.redirect(303, `/posts/${post.id}`);
   }
 

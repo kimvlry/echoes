@@ -1,8 +1,8 @@
 -
-    const href = post && post.id ? `/posts/${post.id}` : null;
+    const href = post && post.id && post.isPreview ? `/posts/${post.id}` : null;
 
 if href
-    a.post-link(href=href)
+    a.post-link(href=href, class=post.hasImage ? 'post-link--has-image' : 'post-link--no-image')
         article.post.card(class=post.colorClass)
             h2.post__title= post.recipient
             .post__body

@@ -3,10 +3,12 @@ extends ../../layout
 block content
     .card-container
         include ../../partials/post-card
+        if post && post.imageUrl
+            .post-image
+                img.post-image__img(src=post.imageUrl, alt="Post image")
 
     if canEdit
         section.post-actions
             a.btn.btn--ghost(href=`/posts/${post.id}/edit`) Edit
             form(method="post", action=`/posts/${post.id}?_method=DELETE`)
                 button.btn.btn--ghost(type="submit") Delete
-

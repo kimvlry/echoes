@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   Param,
   Patch,
   Post,
@@ -11,6 +12,7 @@ import {
   Res,
   UseGuards,
   UseFilters,
+  UseInterceptors,
 } from "@nestjs/common";
 import {
   ApiCookieAuth,
@@ -30,6 +32,7 @@ import { CreatePostRequestDto } from "./api/dto/create-post.request.dto";
 import { ListPostsQueryDto } from "./api/dto/list-posts.query.dto";
 import { PostDto } from "./api/dto/post.dto";
 import { UpdatePostRequestDto } from "./api/dto/update-post.request.dto";
+import { EtagInterceptor } from "../common/interceptors/etag.interceptor";
 
 @ApiTags("posts")
 @Controller("api/posts")
@@ -48,6 +51,8 @@ export class PostsApiController {
   }
 
   @Get()
+  @Header("Cache-Control", "public, max-age=3600")
+  @UseInterceptors(EtagInterceptor)
   @ApiOperation({ summary: "List posts (paginated)" })
   @ApiHeader({
     name: "Link",
@@ -102,6 +107,8 @@ export class PostsApiController {
   }
 
   @Get(":id")
+  @Header("Cache-Control", "public, max-age=3600")
+  @UseInterceptors(EtagInterceptor)
   @ApiOperation({ summary: "Get post by id" })
   @ApiResponse({ status: 200, type: PostDto })
   @ApiResponse({ status: 404, type: ApiErrorDto })

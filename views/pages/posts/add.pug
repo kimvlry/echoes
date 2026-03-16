@@ -2,7 +2,7 @@ extends ../../layout
 
 block content
     h1 Create your card
-    form#card-form(method="post", action="/posts")
+    form#card-form(method="post", action="/posts", enctype="multipart/form-data")
         input#recipientName(type="hidden", name="recipientName")
         input#content(type="hidden", name="content")
         input#colorClass(type="hidden", name="colorClass", value=post.colorClass)
@@ -29,9 +29,11 @@ block content
                     button.bg-gray(type="button")
 
             .submit-wrapper
+                label.file-upload
+                    | Photo (optional):
+                    input(type="file", name="image", accept="image/*")
                 button#submit-card(disabled) Submit my message
                 label.terms-check
                     input#agree-terms(type="checkbox", required)
                     | I agree with the
                     a(href="/terms") Terms
-

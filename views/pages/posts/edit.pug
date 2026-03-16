@@ -2,7 +2,7 @@ extends ../../layout
 
 block content
     h1 Edit your card
-    form#card-form(method="post", action=`/posts/${post.id}?_method=PATCH`)
+    form#card-form(method="post", action=`/posts/${post.id}?_method=PATCH`, enctype="multipart/form-data")
         input#recipientName(type="hidden", name="recipientName", value=post.recipient)
         input#content(type="hidden", name="content", value=post.text)
         input#colorClass(type="hidden", name="colorClass", value=post.colorClass)
@@ -29,5 +29,11 @@ block content
                     button.bg-gray(type="button")
 
             .submit-wrapper
+                label.file-upload
+                    | Replace photo (optional):
+                    input(type="file", name="image", accept="image/*")
+                if post && post.hasImage
+                    label.file-upload
+                        input(type="checkbox", name="removeImage")
+                        | Remove current photo
                 button#submit-card Submit changes
-

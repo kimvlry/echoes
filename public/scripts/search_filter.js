@@ -32,16 +32,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function filterCards() {
         const searchValue = searchInput.value.trim().toLowerCase();
-        const cards = feed.querySelectorAll('.post.card');
+        const items = feed.querySelectorAll('.post-link, .post.card');
 
-        cards.forEach(card => {
+        items.forEach(item => {
+            const card = item.classList.contains('post') ? item : item.querySelector('.post.card');
+            if (!card) return;
             const title = card.querySelector('.post__title').textContent.toLowerCase();
             const colorClass = Array.from(card.classList).find(c => c.startsWith('bg-'));
 
             const matchesTitle = title.includes(searchValue);
             const matchesColor = selectedColor === "" || colorClass === selectedColor;
 
-            card.style.display = matchesTitle && matchesColor ? "flex" : "none";
+            item.style.display = matchesTitle && matchesColor ? "block" : "none";
         });
     }
 

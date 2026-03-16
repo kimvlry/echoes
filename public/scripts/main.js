@@ -4,13 +4,11 @@
             const perf = performance.timing;
             const loadTime = perf.loadEventEnd - perf.navigationStart;
 
-            const footer = document.querySelector('footer');
-            if (footer) {
-                const stats = document.createElement('p');
-                stats.textContent = `Page loaded in ${loadTime} ms`;
-                stats.style.fontSize = '10px';
-                stats.style.color = '#888';
-                footer.appendChild(stats);
+            const stats = document.getElementById('perf-stats');
+            if (stats) {
+                const server = stats.dataset.serverElapsed;
+                const serverText = server ? `Server: ${server} ms` : 'Server: -';
+                stats.textContent = `${serverText} · Client: ${loadTime} ms`;
             }
         }, 50);
     });
