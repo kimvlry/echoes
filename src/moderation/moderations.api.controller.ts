@@ -44,7 +44,7 @@ export class ModerationsApiController {
 
   @Post()
   @UseGuards(ApiAdminGuard)
-  @ApiCookieAuth("session")
+  @ApiCookieAuth("fbSession")
   @ApiOperation({ summary: "Create moderation action (admin)" })
   @ApiResponse({ status: 201, type: ModerationDto })
   @ApiResponse({ status: 400, type: ApiErrorDto })
@@ -64,7 +64,7 @@ export class ModerationsApiController {
 
   @Get("users/:userId")
   @UseGuards(ApiAdminGuard)
-  @ApiCookieAuth("session")
+  @ApiCookieAuth("fbSession")
   @ApiOperation({ summary: "List moderation events for a user (admin)" })
   @ApiResponse({ status: 200, type: ModerationDto, isArray: true })
   @ApiResponse({ status: 401, type: ApiErrorDto })
@@ -76,7 +76,7 @@ export class ModerationsApiController {
 
   @Get(":id")
   @UseGuards(ApiAdminGuard)
-  @ApiCookieAuth("session")
+  @ApiCookieAuth("fbSession")
   @ApiOperation({ summary: "Get moderation event by id (admin)" })
   @ApiResponse({ status: 200, type: ModerationDto })
   @ApiResponse({ status: 401, type: ApiErrorDto })
@@ -89,7 +89,7 @@ export class ModerationsApiController {
 
   @Get("users/:userId/:id")
   @UseGuards(ApiAdminGuard)
-  @ApiCookieAuth("session")
+  @ApiCookieAuth("fbSession")
   @ApiOperation({
     summary: "Get moderation event by id within user (admin)",
   })

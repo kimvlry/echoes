@@ -3,13 +3,17 @@ import type { GqlContext } from "../../graphql/graphql.module";
 import { requireUser } from "../../graphql/gql-auth";
 import { AUTH_COOKIE_NAME } from "../../auth/auth.constants";
 import { UsersService } from "../users.service";
+import { FirebaseAuthService } from "../../auth/firebase/firebase-auth.service";
 import { UserMe } from "./types/user-me.type";
 import { Streak } from "./types/streak.type";
 import { UpdateUsernameInput } from "./inputs/update-username.input";
 
 @Resolver(() => UserMe)
 export class UsersResolver {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly firebaseAuthService: FirebaseAuthService,
+  ) {}
 
   private toUserMe(row: {
     id: string;
@@ -69,6 +73,9 @@ export class UsersResolver {
   })
   async deleteMyAccount(@Context() ctx: GqlContext): Promise<boolean> {
     const user = requireUser(ctx.req);
+    if (user.authUserId) {
+      await this.firebaseAuthService.deleteFirebaseUser(user.authUserId);
+    }
     await this.usersService.deleteMe(user.id);
     ctx.res.clearCookie(AUTH_COOKIE_NAME);
     return true;

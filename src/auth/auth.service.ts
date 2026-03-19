@@ -1,35 +1,9 @@
-import {
-  ConflictException,
-  ForbiddenException,
-  Injectable,
-  UnauthorizedException,
-} from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
-import { ModerationService } from "../moderation/moderation.service";
-import bcrypt from "bcryptjs";
-import { randomUUID } from "crypto";
-import {
-  adjectives,
-  animals,
-  uniqueNamesGenerator,
-} from "unique-names-generator";
 
 @Injectable()
 export class AuthService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly moderationService: ModerationService,
-  ) {}
-
-  private generateUsername() {
-    const base = uniqueNamesGenerator({
-      dictionaries: [adjectives, animals],
-      separator: "_",
-      style: "lowerCase",
-    });
-    const suffix = Math.floor(Math.random() * 1000);
-    return `${base}_${suffix}`.slice(0, 32);
-  }
+  constructor(private readonly prisma: PrismaService) {}
 
   private utcDayStamp(date: Date) {
     return Math.floor(date.getTime() / 86_400_000);
@@ -85,65 +59,5 @@ export class AuthService {
         lastActiveAt: now,
       },
     });
-  }
-
-  async register(email: string, password: string) {
-    const existing = await this.prisma.user.findUnique({ where: { email } });
-    if (existing) {
-      throw new ConflictException("Email already registered");
-    }
-
-    const passwordHash = await bcrypt.hash(password, 12);
-
-    let lastError: unknown;
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      try {
-        const user = await this.prisma.user.create({
-          data: {
-            id: randomUUID(),
-            email,
-            username: this.generateUsername(),
-            passwordHash,
-          },
-          select: {
-            id: true,
-            email: true,
-            username: true,
-            role: true,
-          },
-        });
-
-        return { user };
-      } catch (err) {
-        lastError = err;
-      }
-    }
-
-    throw lastError;
-  }
-
-  async login(email: string, password: string) {
-    const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user) {
-      throw new UnauthorizedException("Invalid credentials");
-    }
-
-    if (await this.moderationService.isBanned(user.id)) {
-      throw new ForbiddenException("User is banned");
-    }
-
-    const ok = await bcrypt.compare(password, user.passwordHash);
-    if (!ok) {
-      throw new UnauthorizedException("Invalid credentials");
-    }
-
-    return {
-      user: {
-        id: user.id,
-        email: user.email,
-        username: user.username,
-        role: user.role,
-      },
-    };
   }
 }

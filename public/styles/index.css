@@ -340,6 +340,15 @@ li {
     color: var(--text);
 }
 
+.auth-error {
+    border: 2px solid var(--border-strong);
+    background: #fff;
+    padding: 8px 10px;
+    margin: 0 0 12px;
+    font-size: 12px;
+    color: #b00020;
+}
+
 .modal__close {
     position: absolute;
     top: 8px;

@@ -47,7 +47,7 @@ model User {
   id           String    @id @db.Uuid
   email        String    @unique(map: "idx_users_email") @db.VarChar(255)
   username     String?   @unique(map: "idx_users_username") @db.VarChar(32)
-  passwordHash String    @map("password") @db.VarChar(255)
+  authUserId   String?   @unique(map: "idx_users_auth_user_id") @map("auth_user_id") @db.VarChar(128)
   role         UserRole  @default(USER)
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
   totalPosts   Int       @default(0) @map("total_posts")

@@ -1,5 +1,10 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import {
+  S3Client,
+  PutObjectCommand,
+  GetObjectCommand,
+  DeleteObjectCommand,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "crypto";
 
@@ -90,5 +95,26 @@ export class StorageService {
       new GetObjectCommand({ Bucket: this.bucket, Key: key }),
       { expiresIn: expiresInSeconds },
     );
+  }
+
+  async deleteObject(key: string) {
+    this.assertEnabled();
+    await this.client.send(
+      new DeleteObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+      }),
+    );
+  }
+
+  async deleteObjectSafe(key: string) {
+    if (!this.enabled) return;
+    try {
+      await this.deleteObject(key);
+    } catch (err) {
+      // Prefer not to leak object keys in high-volume logs.
+      this.logger.warn("Failed to delete object from storage");
+      throw err;
+    }
   }
 }

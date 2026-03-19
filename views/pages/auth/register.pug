@@ -4,6 +4,8 @@ block content
     section.modal.is-open
         .auth-box
             h3 Sign Up
+            if error
+                p.auth-error= error
             form(method="post", action=`/auth/register?next=${encodeURIComponent(next || '/posts')}`)
                 label(for="email") Email:
                 input#email(type="email", name="email", autocomplete="email", required)

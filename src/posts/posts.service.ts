@@ -3,6 +3,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from "@nestjs/common";
 import { PostColor, UserRole } from "@prisma/client";
 import { randomUUID } from "crypto";
@@ -165,17 +166,39 @@ export class PostsService {
     const post = await this.findOne(params.postId);
     this.ensureCanEdit(post, params.user);
 
-    const { key } = await this.storageService.uploadPostImage({
+    if (!this.storageService.isEnabled()) {
+      throw new ServiceUnavailableException(
+        "Object storage is not configured (CLOUD_BUCKET is missing)",
+      );
+    }
+
+    const oldKey = post.imageKey ?? null;
+    const { key: newKey } = await this.storageService.uploadPostImage({
       postId: params.postId,
       bytes: params.file.buffer,
       contentType: params.file.mimetype,
     });
 
-    return this.prisma.post.update({
-      where: { id: params.postId },
-      data: { imageKey: key },
-      select: { id: true, imageKey: true },
-    });
+    try {
+      const updated = await this.prisma.post.update({
+        where: { id: params.postId },
+        data: { imageKey: newKey },
+        select: { id: true, imageKey: true },
+      });
+
+      if (oldKey && oldKey !== newKey) {
+        await this.storageService.deleteObjectSafe(oldKey);
+      }
+      return updated;
+    } catch (err) {
+      // Avoid leaving orphaned uploads if DB update fails.
+      try {
+        await this.storageService.deleteObjectSafe(newKey);
+      } catch {
+        // ignore
+      }
+      throw err;
+    }
   }
 
   async detachImageFromPost(params: {
@@ -184,6 +207,15 @@ export class PostsService {
   }) {
     const post = await this.findOne(params.postId);
     this.ensureCanEdit(post, params.user);
+    if (post.imageKey && this.storageService.isEnabled()) {
+      try {
+        await this.storageService.deleteObjectSafe(post.imageKey);
+      } catch {
+        throw new ServiceUnavailableException(
+          "Failed to delete image from object storage",
+        );
+      }
+    }
     return this.prisma.post.update({
       where: { id: params.postId },
       data: { imageKey: null },
@@ -331,6 +363,16 @@ export class PostsService {
 
     const existing = await this.findOne(id);
     this.ensureCanEdit(existing, user);
+
+    if (existing.imageKey && this.storageService.isEnabled()) {
+      try {
+        await this.storageService.deleteObjectSafe(existing.imageKey);
+      } catch {
+        throw new ServiceUnavailableException(
+          "Failed to delete image from object storage",
+        );
+      }
+    }
 
     await this.prisma.$transaction([
       this.prisma.post.delete({ where: { id } }),

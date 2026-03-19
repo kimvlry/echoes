@@ -1,19 +1,21 @@
 import { Args, Context, Mutation, Query, Resolver } from "@nestjs/graphql";
+import { Inject } from "@nestjs/common";
 import type { GqlContext } from "../../graphql/graphql.module";
-import { AUTH_COOKIE_NAME, AUTH_SESSION_TTL_MS } from "../auth.constants";
-import { AuthService } from "../auth.service";
-import { createSignedSession } from "../signed-session";
 import { AuthUser } from "./types/auth-user.type";
 import { LoginInput } from "./inputs/login.input";
 import { RegisterInput } from "./inputs/register.input";
+import { FirebaseAuthService } from "../firebase/firebase-auth.service";
+import {
+  FIREBASE_AUTH_CONFIG,
+  type FirebaseAuthConfig,
+} from "../firebase/firebase-auth.config";
 
 @Resolver(() => AuthUser)
 export class AuthResolver {
-  constructor(private readonly authService: AuthService) {}
-
-  private sessionSecret() {
-    return process.env.SESSION_SECRET ?? "dev-session-secret";
-  }
+  constructor(
+    private readonly firebaseAuthService: FirebaseAuthService,
+    @Inject(FIREBASE_AUTH_CONFIG) private readonly fbConfig: FirebaseAuthConfig,
+  ) {}
 
   private toAuthUser(user: {
     id: string;
@@ -45,19 +47,21 @@ export class AuthResolver {
     @Args("input") input: RegisterInput,
     @Context() ctx: GqlContext,
   ): Promise<AuthUser> {
-    const { user } = await this.authService.register(
+    const signup = await this.firebaseAuthService.signUp(
       input.email,
       input.password,
     );
-    const token = createSignedSession(
-      user.id,
-      AUTH_SESSION_TTL_MS,
-      this.sessionSecret(),
+    const user = await this.firebaseAuthService.getOrCreateLocalUser({
+      uid: signup.uid,
+      email: signup.email,
+    });
+    const sessionCookie = await this.firebaseAuthService.createSessionCookie(
+      signup.idToken,
     );
-    ctx.res.cookie(AUTH_COOKIE_NAME, token, {
+    ctx.res.cookie(this.fbConfig.sessionCookieName, sessionCookie, {
       httpOnly: true,
       sameSite: "lax",
-      maxAge: AUTH_SESSION_TTL_MS,
+      maxAge: this.fbConfig.sessionTtlMs,
     });
     return this.toAuthUser(user);
   }
@@ -69,23 +73,28 @@ export class AuthResolver {
     @Args("input") input: LoginInput,
     @Context() ctx: GqlContext,
   ): Promise<AuthUser> {
-    const { user } = await this.authService.login(input.email, input.password);
-    const token = createSignedSession(
-      user.id,
-      AUTH_SESSION_TTL_MS,
-      this.sessionSecret(),
+    const login = await this.firebaseAuthService.signIn(
+      input.email,
+      input.password,
     );
-    ctx.res.cookie(AUTH_COOKIE_NAME, token, {
+    const user = await this.firebaseAuthService.getOrCreateLocalUser({
+      uid: login.uid,
+      email: login.email,
+    });
+    const sessionCookie = await this.firebaseAuthService.createSessionCookie(
+      login.idToken,
+    );
+    ctx.res.cookie(this.fbConfig.sessionCookieName, sessionCookie, {
       httpOnly: true,
       sameSite: "lax",
-      maxAge: AUTH_SESSION_TTL_MS,
+      maxAge: this.fbConfig.sessionTtlMs,
     });
     return this.toAuthUser(user);
   }
 
   @Mutation(() => Boolean, { description: "Logout and clear session cookie" })
   logout(@Context() ctx: GqlContext): boolean {
-    ctx.res.clearCookie(AUTH_COOKIE_NAME);
+    ctx.res.clearCookie(this.fbConfig.sessionCookieName);
     return true;
   }
 }

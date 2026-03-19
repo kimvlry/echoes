@@ -1,46 +1,18 @@
 import {
-  ConflictException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from "@nestjs/common";
-import { randomUUID } from "crypto";
-import bcrypt from "bcryptjs";
 import { PrismaService } from "../prisma/prisma.service";
-import { CreateUserDto } from "./dto/create-user.dto";
 import { UpdateMeDto } from "./dto/update-me.dto";
-import { UpdateUserDto } from "./dto/update-user.dto";
+import { StorageService } from "../storage/storage.service";
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
-
-  async create(createUserDto: CreateUserDto) {
-    const existing = await this.prisma.user.findUnique({
-      where: { email: createUserDto.email },
-    });
-    if (existing) {
-      throw new ConflictException("Email already registered");
-    }
-
-    const passwordHash = await bcrypt.hash(createUserDto.password, 12);
-    return this.prisma.user.create({
-      data: {
-        id: randomUUID(),
-        email: createUserDto.email,
-        username: createUserDto.username,
-        passwordHash,
-        role: createUserDto.role,
-      },
-      select: {
-        id: true,
-        email: true,
-        username: true,
-        role: true,
-        createdAt: true,
-        totalPosts: true,
-      },
-    });
-  }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storageService: StorageService,
+  ) {}
 
   async findAll() {
     return this.prisma.user.findMany({
@@ -94,40 +66,6 @@ export class UsersService {
     return user;
   }
 
-  async update(id: string, updateUserDto: UpdateUserDto) {
-    await this.findOne(id);
-
-    const passwordHash = updateUserDto.password
-      ? await bcrypt.hash(updateUserDto.password, 12)
-      : undefined;
-
-    return this.prisma.user.update({
-      where: { id },
-      data: {
-        email: updateUserDto.email,
-        username: updateUserDto.username,
-        role: updateUserDto.role,
-        passwordHash,
-      },
-      select: {
-        id: true,
-        email: true,
-        username: true,
-        role: true,
-        createdAt: true,
-        totalPosts: true,
-      },
-    });
-  }
-
-  async remove(id: string) {
-    await this.findOne(id);
-    return this.prisma.user.delete({
-      where: { id },
-      select: { id: true },
-    });
-  }
-
   async updateMe(userId: string, dto: UpdateMeDto) {
     return this.prisma.user.update({
       where: { id: userId },
@@ -145,6 +83,25 @@ export class UsersService {
 
   async deleteMe(userId: string) {
     // Posts are deleted via FK cascade (Post.author has onDelete: Cascade).
+    if (this.storageService.isEnabled()) {
+      const keys = await this.prisma.post.findMany({
+        where: { userId, imageKey: { not: null } },
+        select: { imageKey: true },
+      });
+      const deletions = await Promise.allSettled(
+        keys
+          .map((k) => k.imageKey)
+          .filter((k): k is string => typeof k === "string" && !!k)
+          .map((key) => this.storageService.deleteObjectSafe(key)),
+      );
+      const failed = deletions.some((d) => d.status === "rejected");
+      if (failed) {
+        throw new ServiceUnavailableException(
+          "Failed to delete one or more images from object storage",
+        );
+      }
+    }
+
     await this.prisma.user.delete({ where: { id: userId } });
     return { id: userId };
   }

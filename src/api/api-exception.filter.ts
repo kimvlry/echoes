@@ -67,6 +67,25 @@ export class ApiExceptionFilter implements ExceptionFilter {
     }
 
     if (exception instanceof Prisma.PrismaClientKnownRequestError) {
+      if (exception.code === "P2011") {
+        const constraint = Array.isArray((exception.meta as any)?.constraint)
+          ? String(((exception.meta as any).constraint as unknown[]).join(","))
+          : "";
+        if (constraint.toLowerCase().includes("password")) {
+          return {
+            status: HttpStatus.SERVICE_UNAVAILABLE,
+            body: {
+              error: "Service Unavailable",
+              message:
+                "Database migration required (users.password still NOT NULL). Apply latest Prisma migrations.",
+            },
+          };
+        }
+        return {
+          status: HttpStatus.BAD_REQUEST,
+          body: { error: "Bad Request", message: "Null constraint violation" },
+        };
+      }
       if (exception.code === "P2002") {
         return {
           status: HttpStatus.CONFLICT,

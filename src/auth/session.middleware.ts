@@ -1,10 +1,13 @@
-import { Injectable, Logger, NestMiddleware } from "@nestjs/common";
+import { Inject, Injectable, Logger, NestMiddleware } from "@nestjs/common";
 import type { NextFunction, Request, Response } from "express";
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
-import { AUTH_COOKIE_NAME } from "./auth.constants";
-import { verifySignedSession } from "./signed-session";
 import { ModerationService } from "../moderation/moderation.service";
+import { FirebaseAuthService } from "./firebase/firebase-auth.service";
+import {
+  FIREBASE_AUTH_CONFIG,
+  type FirebaseAuthConfig,
+} from "./firebase/firebase-auth.config";
 
 @Injectable()
 export class SessionMiddleware implements NestMiddleware {
@@ -13,30 +16,30 @@ export class SessionMiddleware implements NestMiddleware {
   constructor(
     private readonly prisma: PrismaService,
     private readonly moderationService: ModerationService,
+    private readonly firebaseAuthService: FirebaseAuthService,
+    @Inject(FIREBASE_AUTH_CONFIG) private readonly fbConfig: FirebaseAuthConfig,
   ) {}
 
   async use(req: Request, _res: Response, next: NextFunction) {
     try {
-      const tokenRaw: unknown = req.cookies?.[AUTH_COOKIE_NAME];
+      const tokenRaw: unknown = req.cookies?.[this.fbConfig.sessionCookieName];
       if (typeof tokenRaw !== "string" || !tokenRaw) {
         return next();
       }
       const token = tokenRaw;
 
-      const secret = process.env.SESSION_SECRET ?? "dev-session-secret";
-      const payload = verifySignedSession(token, secret);
-      if (!payload) {
+      let decoded: { uid: string } | null = null;
+      try {
+        decoded = await this.firebaseAuthService.verifySessionCookie(token);
+      } catch {
+        decoded = null;
+      }
+      if (!decoded?.uid) {
         return next();
       }
 
-      const user = await this.prisma.user.findUnique({
-        where: { id: payload.userId },
-        select: {
-          id: true,
-          email: true,
-          username: true,
-          role: true,
-        },
+      const user = await this.firebaseAuthService.getOrCreateLocalUser({
+        uid: decoded.uid,
       });
       if (!user) {
         return next();

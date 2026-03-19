@@ -5,6 +5,8 @@ block content
 
     section.auth-box
         h3 Profile
+        if deleteError
+            p.auth-error= deleteError
         p
             strong Email:
             |  #{me.email}

@@ -11,6 +11,11 @@ import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
+  app.enableCors({
+    origin: true, // reflect request origin
+    credentials: true,
+  });
+
   app.use(cookieParser());
   app.use(methodOverride("_method"));
 
@@ -34,7 +39,7 @@ async function bootstrap() {
     .setTitle("echoes API")
     .setDescription("echoes RESTful API")
     .setVersion("1.0.0")
-    .addCookieAuth("session")
+    .addCookieAuth("fbSession")
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);

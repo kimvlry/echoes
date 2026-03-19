@@ -8,6 +8,7 @@ declare global {
         email: string;
         username: string | null;
         role: UserRole;
+        authUserId?: string | null;
       };
       streak?: {
         currentDays: number;

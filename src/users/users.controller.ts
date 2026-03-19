@@ -3,9 +3,8 @@ import {
   Controller,
   Delete,
   Get,
-  Param,
   Patch,
-  Post,
+  Query,
   Render,
   Req,
   Res,
@@ -14,14 +13,16 @@ import {
 import type { Request, Response } from "express";
 import { AUTH_COOKIE_NAME } from "../auth/auth.constants";
 import { RequireAuthGuard } from "../auth/guards/require-auth.guard";
-import { CreateUserDto } from "./dto/create-user.dto";
 import { UpdateMeDto } from "./dto/update-me.dto";
-import { UpdateUserDto } from "./dto/update-user.dto";
 import { UsersService } from "./users.service";
+import { FirebaseAuthService } from "../auth/firebase/firebase-auth.service";
 
 @Controller("users")
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly firebaseAuthService: FirebaseAuthService,
+  ) {}
 
   private viewUser(req: Request) {
     if (!req.user) {
@@ -49,7 +50,7 @@ export class UsersController {
   @Get("me")
   @UseGuards(RequireAuthGuard)
   @Render("pages/users/me")
-  getMe(@Req() req: Request) {
+  getMe(@Req() req: Request, @Query("delete_error") deleteError?: string) {
     return {
       ...this.pageModel(req, "Account", "/users/me", [
         "/scripts/toster.js",
@@ -59,6 +60,7 @@ export class UsersController {
         email: req.user!.email,
         username: req.user!.username || "",
       },
+      deleteError: deleteError ? String(deleteError) : null,
     };
   }
 
@@ -76,33 +78,26 @@ export class UsersController {
   @Delete("me")
   @UseGuards(RequireAuthGuard)
   async deleteMe(@Req() req: Request, @Res() res: Response) {
+    const uid = req.user?.authUserId ?? null;
+    if (uid) {
+      try {
+        await this.firebaseAuthService.deleteFirebaseUser(uid);
+      } catch (err) {
+        const msg =
+          err && typeof err === "object" && "message" in err
+            ? String((err as any).message)
+            : "Failed to delete Firebase account";
+        // Keep the session so the user can retry.
+        res.redirect(
+          303,
+          `/users/me?delete_error=${encodeURIComponent(msg)}`,
+        );
+        return;
+      }
+    }
+
     await this.usersService.deleteMe(req.user!.id);
     res.clearCookie(AUTH_COOKIE_NAME);
     res.redirect(303, "/posts?account_deleted=1");
-  }
-
-  @Post()
-  create(@Body() createUserDto: CreateUserDto) {
-    return this.usersService.create(createUserDto);
-  }
-
-  @Get()
-  findAll() {
-    return this.usersService.findAll();
-  }
-
-  @Get(":id")
-  findOne(@Param("id") id: string) {
-    return this.usersService.findOne(id);
-  }
-
-  @Patch(":id")
-  update(@Param("id") id: string, @Body() updateUserDto: UpdateUserDto) {
-    return this.usersService.update(id, updateUserDto);
-  }
-
-  @Delete(":id")
-  remove(@Param("id") id: string) {
-    return this.usersService.remove(id);
   }
 }

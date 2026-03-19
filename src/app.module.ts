@@ -11,12 +11,19 @@ import { SessionMiddleware } from "./auth/session.middleware";
 import { AppGraphqlModule } from "./graphql/graphql.module";
 import { APP_INTERCEPTOR } from "@nestjs/core";
 import { ElapsedTimeInterceptor } from "./common/interceptors/elapsed-time.interceptor";
+import { FirebaseAuthModule } from "./auth/firebase/firebase-auth.module";
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       load: [configuration],
       isGlobal: true,
+    }),
+    FirebaseAuthModule.forRoot({
+      apiKey: process.env.FIREBASE_API_KEY ?? "",
+      projectId: process.env.FIREBASE_PROJECT_ID ?? "",
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL ?? "",
+      privateKey: process.env.FIREBASE_PRIVATE_KEY ?? "",
     }),
     PrismaModule,
     AppGraphqlModule,

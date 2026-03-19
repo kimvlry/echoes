@@ -80,7 +80,7 @@ export class PostsApiController {
 
   @Get("me/mine")
   @UseGuards(ApiAuthGuard)
-  @ApiCookieAuth("session")
+  @ApiCookieAuth("fbSession")
   @ApiOperation({ summary: "List my posts (paginated)" })
   @ApiHeader({
     name: "Link",
@@ -119,7 +119,7 @@ export class PostsApiController {
 
   @Post()
   @UseGuards(ApiAuthGuard)
-  @ApiCookieAuth("session")
+  @ApiCookieAuth("fbSession")
   @ApiOperation({ summary: "Create post (auth required)" })
   @ApiResponse({ status: 201, type: PostDto })
   @ApiResponse({ status: 400, type: ApiErrorDto })
@@ -136,7 +136,7 @@ export class PostsApiController {
 
   @Patch(":id")
   @UseGuards(ApiAuthGuard)
-  @ApiCookieAuth("session")
+  @ApiCookieAuth("fbSession")
   @ApiOperation({ summary: "Update post by id (auth required)" })
   @ApiResponse({ status: 200, type: PostDto })
   @ApiResponse({ status: 400, type: ApiErrorDto })
@@ -154,7 +154,7 @@ export class PostsApiController {
 
   @Delete(":id")
   @UseGuards(ApiAuthGuard)
-  @ApiCookieAuth("session")
+  @ApiCookieAuth("fbSession")
   @ApiOperation({ summary: "Delete post by id (auth required)" })
   @ApiResponse({ status: 204, description: "No Content" })
   @ApiResponse({ status: 401, type: ApiErrorDto })

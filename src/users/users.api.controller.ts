@@ -8,6 +8,7 @@ import {
   Query,
   Req,
   Res,
+  ServiceUnavailableException,
   UseGuards,
   UseFilters,
 } from "@nestjs/common";
@@ -30,12 +31,16 @@ import { ListUsersQueryDto } from "./api/dto/list-users.query.dto";
 import { ApiExceptionFilter } from "../api/api-exception.filter";
 import { ApiErrorDto } from "../api/dto/api-error.dto";
 import { StreakDto } from "./api/dto/streak.dto";
+import { FirebaseAuthService } from "../auth/firebase/firebase-auth.service";
 
 @ApiTags("users")
 @Controller("api/users")
 @UseFilters(ApiExceptionFilter)
 export class UsersApiController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly firebaseAuthService: FirebaseAuthService,
+  ) {}
 
   private toDto(user: UserRow): UserDto {
     return {
@@ -53,7 +58,7 @@ export class UsersApiController {
 
   @Get()
   @UseGuards(ApiAdminGuard)
-  @ApiCookieAuth("session")
+  @ApiCookieAuth("fbSession")
   @ApiOperation({ summary: "List users (paginated)" })
   @ApiHeader({
     name: "Link",
@@ -83,7 +88,7 @@ export class UsersApiController {
 
   @Get("me")
   @UseGuards(ApiAuthGuard)
-  @ApiCookieAuth("session")
+  @ApiCookieAuth("fbSession")
   @ApiOperation({ summary: "Get current user" })
   @ApiResponse({ status: 200, type: UserDto })
   @ApiResponse({ status: 401, type: ApiErrorDto })
@@ -94,7 +99,7 @@ export class UsersApiController {
 
   @Get("me/streak")
   @UseGuards(ApiAuthGuard)
-  @ApiCookieAuth("session")
+  @ApiCookieAuth("fbSession")
   @ApiOperation({ summary: "Get current user's streak" })
   @ApiResponse({ status: 200, type: StreakDto })
   @ApiResponse({ status: 401, type: ApiErrorDto })
@@ -111,7 +116,7 @@ export class UsersApiController {
 
   @Patch("me")
   @UseGuards(ApiAuthGuard)
-  @ApiCookieAuth("session")
+  @ApiCookieAuth("fbSession")
   @ApiOperation({ summary: "Update current user" })
   @ApiResponse({ status: 200, type: UserDto })
   @ApiResponse({ status: 400, type: ApiErrorDto })
@@ -123,19 +128,31 @@ export class UsersApiController {
 
   @Delete("me")
   @UseGuards(ApiAuthGuard)
-  @ApiCookieAuth("session")
+  @ApiCookieAuth("fbSession")
   @ApiOperation({ summary: "Delete current user (cascade posts)" })
   @ApiResponse({ status: 204, description: "No Content" })
   @ApiResponse({ status: 401, type: ApiErrorDto })
   async deleteMe(@Req() req: Request, @Res() res: Response) {
+    const uid = req.user?.authUserId ?? null;
+    if (uid) {
+      try {
+        await this.firebaseAuthService.deleteFirebaseUser(uid);
+      } catch (err) {
+        const msg =
+          err && typeof err === "object" && "message" in err
+            ? String((err as any).message)
+            : "Failed to delete Firebase account";
+        throw new ServiceUnavailableException(msg);
+      }
+    }
     await this.usersService.deleteMe(req.user!.id);
-    res.clearCookie("session");
+    res.clearCookie("fbSession");
     res.status(204).send();
   }
 
   @Get(":id")
   @UseGuards(ApiAdminGuard)
-  @ApiCookieAuth("session")
+  @ApiCookieAuth("fbSession")
   @ApiOperation({ summary: "Get user by id" })
   @ApiResponse({ status: 200, type: UserDto })
   @ApiResponse({ status: 401, type: ApiErrorDto })
